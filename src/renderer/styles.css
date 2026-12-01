@@ -443,8 +443,9 @@ mark { background: none; color: var(--accent); font-weight: 600; }
 .row .note-mark { flex: none; color: var(--faint); }
 .row-profile { flex: none; display: grid; place-items: center; width: 18px; height: 20px; border-radius: 3px; color: var(--faint); }
 .row-profile:hover { background: var(--raised-2); color: var(--text); }
-.row-profile.empty { display: none; }
-.row:hover .row-profile.empty, .row-profile.empty:focus-visible { display: grid; }
+/* No se llama .empty: esa es la pantalla vacía, con padding de 24 px (el ícono salía gigante). */
+.row-profile.no-notes { display: none; }
+.row:hover .row-profile.no-notes, .row-profile.no-notes:focus-visible { display: grid; }
 .profile { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px 4px; }
 .profile-field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
 .profile-field input { font-size: 13px; }

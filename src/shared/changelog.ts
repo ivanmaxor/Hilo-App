@@ -11,6 +11,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.4.3",
+    date: "2026-11-30",
+    items: [
+      "El ícono del perfil y notas de una sesión sin notas ya no sale como un cuadro grande encima de las filas vecinas al pasar el cursor.",
+    ],
+  },
+  {
     version: "1.4.2",
     date: "2026-11-27",
     items: [

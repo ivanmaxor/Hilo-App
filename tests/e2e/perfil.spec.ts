@@ -17,6 +17,9 @@ test("perfil de la sesión: descripción, id y una bitácora de notas, desde el 
 
     // Sin notas, el ícono aparece al pasar el ratón, y un clic abre el perfil sin el menú.
     await row.hover();
+    // Del tamaño de la fila: con la clase `.empty` de la pantalla vacía salía de 48 px (1.4.1 y 1.4.2).
+    const box = await row.locator('[data-action="profile"]').boundingBox();
+    expect(box!.height).toBeLessThanOrEqual(20);
     await row.locator('[data-action="profile"]').click();
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('[data-field="claude-id"]')).toHaveText(
