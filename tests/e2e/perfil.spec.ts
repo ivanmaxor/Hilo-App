@@ -88,8 +88,11 @@ test("perfil de la sesión: descripción, id y una bitácora de notas, desde el 
     await expect(otherDialog.locator('[data-field="claude-id"]')).toHaveCount(
       0,
     );
-    await page.keyboard.press("Escape");
-    await expect(otherDialog).toBeHidden();
+    // El escucha de Escape llega después de dibujar el diálogo: un Escape temprano se pierde (pasó en el CI del #65).
+    await expect(async () => {
+      await page.keyboard.press("Escape");
+      await expect(otherDialog).toBeHidden({ timeout: 1000 });
+    }).toPass();
   } finally {
     await ctx.close();
     cleanup(ctx.dataDir);
