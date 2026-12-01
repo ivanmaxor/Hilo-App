@@ -209,7 +209,7 @@ function SessionRow({ session, project, index, globalIndex }: { session: Session
       )}
       {!renaming && (
         <button
-          class={`row-profile${hasProfile ? '' : ' empty'}`}
+          class={`row-profile${hasProfile ? '' : ' no-notes'}`}
           data-action="profile"
           title={hasProfile ? 'Perfil y notas: ver la bitácora y agregar una nota' : 'Perfil y notas'}
           aria-label={`Perfil y notas de ${session.name}`}

@@ -17,6 +17,9 @@ test("perfil de la sesión: descripción, id y una bitácora de notas, desde el 
 
     // Sin notas, el ícono aparece al pasar el ratón, y un clic abre el perfil sin el menú.
     await row.hover();
+    // Del tamaño de la fila: con la clase `.empty` de la pantalla vacía salía de 48 px (1.4.1 y 1.4.2).
+    const box = await row.locator('[data-action="profile"]').boundingBox();
+    expect(box!.height).toBeLessThanOrEqual(20);
     await row.locator('[data-action="profile"]').click();
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('[data-field="claude-id"]')).toHaveText(
@@ -85,8 +88,11 @@ test("perfil de la sesión: descripción, id y una bitácora de notas, desde el 
     await expect(otherDialog.locator('[data-field="claude-id"]')).toHaveCount(
       0,
     );
-    await page.keyboard.press("Escape");
-    await expect(otherDialog).toBeHidden();
+    // El escucha de Escape llega después de dibujar el diálogo: un Escape temprano se pierde (pasó en el CI del #65).
+    await expect(async () => {
+      await page.keyboard.press("Escape");
+      await expect(otherDialog).toBeHidden({ timeout: 1000 });
+    }).toPass();
   } finally {
     await ctx.close();
     cleanup(ctx.dataDir);
