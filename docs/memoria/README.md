@@ -8,6 +8,8 @@ Lo que una sesión de Claude Code (o una persona) necesita saber para trabajar e
 | [aprendizajes.md](aprendizajes.md) | Trampas ya resueltas: lo que costó descubrir y no hay que volver a pisar | Cada vez que algo costó más de lo esperado |
 | [colaboracion.md](colaboracion.md) | Cómo se trabaja: Issues, ramas, PR, revisiones, versiones y privacidad | Cuando cambia el flujo |
 | [roadmap.md](roadmap.md) | Ideas pendientes, propuestas y lo que se descartó, con su porqué | Al proponer o descartar algo |
+| [progreso.md](progreso.md) | Plan para sumar Codex y otros agentes: fases, casillas y qué decide el dueño | Al aprobar, empezar o terminar un paso |
+| [paso-a-paso.md](paso-a-paso.md) | En qué orden se hace ese plan, quién toma cada paso y dónde se para a decidir | Al cerrar una parada o cambiar el orden |
 | [sesiones/](sesiones/) | Un archivo por sesión: fecha, quién, qué se hizo, commits y lo que quedó pendiente | **Al terminar cada sesión** |
 | [bienvenida.md](bienvenida.md) | Pasos para sumarse: GitHub, clonar, correr la app y las pruebas, y el primer aporte | Cuando cambian los requisitos |
 | [../DECISIONES.md](../DECISIONES.md) | Cada decisión de diseño (D1, D2…) con su porqué | Con cada decisión nueva |

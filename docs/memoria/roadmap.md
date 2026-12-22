@@ -4,6 +4,7 @@ Ideas, no compromisos. Cuando alguien toma una, la pasa a un Issue y se lo asign
 
 ## Propuestas
 
+- **Codex y otros agentes junto a Claude:** el plan por fases, con lo que ya se probó, está en [progreso.md](progreso.md).
 - **Explorador de archivos dentro de Hilo** (pedido del dueño): ver las carpetas del proyecto, abrir o previsualizar imágenes, copiar y pegar archivos, sin salir de la app. Hoy hay un botón que abre la carpeta en el Explorador de Windows (D28).
 - **Importar sesiones** de Claude Code que se abrieron fuera de Hilo.
 - **Papelera de sesiones:** recuperar una sesión cerrada por error.
