@@ -90,7 +90,14 @@ const MODULES: {
     id: "sessions",
     label: "Sesiones",
     hint: "Qué pasa al abrir Hilo, al elegir una sesión y cuando nadie la usa.",
-    keys: ["startup", "wakeOnSelect", "autoSleepMinutes", "staleMarks"],
+    keys: [
+      "startup",
+      "wakeOnSelect",
+      "autoSleepMinutes",
+      "staleMarks",
+      "showBranch",
+      "showStateTime",
+    ],
   },
   {
     id: "alerts",
@@ -122,6 +129,7 @@ const MODULES: {
       "usageMeter",
       "classicRenderer",
       "skipPermissions",
+      "codexBeta",
     ],
   },
   {
@@ -957,6 +965,22 @@ export function SettingsDialog({
             onChange={(on) => set({ staleMarks: on })}
             keywords="quietas olvidadas color"
           />
+          <ToggleRow
+            field="show-branch"
+            title="Mostrar la rama de git junto al nombre"
+            desc="En la lista de sesiones. Al dejar el cursor encima de una sesión se ve siempre."
+            checked={s.showBranch}
+            onChange={(on) => set({ showBranch: on })}
+            keywords="git rama branch lista"
+          />
+          <ToggleRow
+            field="show-state-time"
+            title="Mostrar cuánto lleva cada sesión en su estado"
+            desc="Junto al nombre, en la lista de sesiones. Al dejar el cursor encima se ve siempre."
+            checked={s.showStateTime}
+            onChange={(on) => set({ showStateTime: on })}
+            keywords="tiempo minutos lista"
+          />
         </Group>
       </>
     ),
@@ -1276,6 +1300,16 @@ export function SettingsDialog({
             checked={s.skipPermissions}
             onChange={(on) => set({ skipPermissions: on })}
             keywords="peligroso dangerously"
+          />
+        </Group>
+        <Group title="Codex (beta)">
+          <ToggleRow
+            field="codex-beta"
+            title="Probar Codex junto a Claude"
+            desc="Sesiones de Codex, su uso y el relevo entre los dos. Al encenderlo se guarda una copia de tus datos sin Codex (state.antes-de-codex.json, en la carpeta de datos de Hilo) para volver atrás."
+            checked={s.codexBeta}
+            onChange={(on) => set({ codexBeta: on })}
+            keywords="chatgpt openai relevo restaurar"
           />
         </Group>
       </>

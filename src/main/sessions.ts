@@ -480,6 +480,10 @@ export class SessionController {
         file = shell.file;
         commandLine = buildCommandLine(shell.args);
       } else if (session.kind === 'codex') {
+        if (!this.store.get().settings.codexBeta) {
+          this.fail(session, 'Codex (beta) está apagado.\nEnciéndelo en Ajustes, sección Claude Code, para abrir esta sesión.');
+          return;
+        }
         const codex = resolveCodex();
         if (!codex) {
           this.fail(session, 'No se encontró codex en el PATH.\nInstálalo con npm (@openai/codex) e inicia sesión con "codex login" desde una terminal.');

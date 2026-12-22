@@ -22,6 +22,7 @@ test('continuar en Codex pide el relevo en el origen, y el destino lo recibe sin
   const codexSink = join(tmp, 'codex.bin');
   const state = makeState([{ id: A, kind: 'claude', name: 'Origen' }], ROOT);
   state.settings.claudePath = fake('claude', 'claude.bin');
+  state.settings.codexBeta = true;
   const ctx = await launch({ state, env: { HILO_CODEX_PATH: fake('codex', 'codex.bin') }, width: 1400, height: 800 });
   const { page } = ctx;
   // Por el nombre exacto: la fila también muestra la rama, que puede contener «codex».

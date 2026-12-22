@@ -61,7 +61,7 @@ import {
   ColorDialog,
   ColorPicker,
   MarkDialog,
-  NoteDialog,
+  ProfileDialog,
   QUICK_MARKS,
 } from "./extras";
 
@@ -310,15 +310,17 @@ function NewSessionDialog({
           >
             PowerShell
           </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={kind === "codex"}
-            class={kind === "codex" ? "on" : ""}
-            onClick={() => setKind("codex")}
-          >
-            Codex
-          </button>
+          {state.settings.codexBeta && (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={kind === "codex"}
+              class={kind === "codex" ? "on" : ""}
+              onClick={() => setKind("codex")}
+            >
+              Codex
+            </button>
+          )}
         </div>
         {kind === "codex" && (
           <p class="dialog-body">
@@ -978,8 +980,8 @@ export function Modals() {
       return <SettingsDialog modal={m} />;
     case "color":
       return <ColorDialog modal={m} />;
-    case "note":
-      return <NoteDialog modal={m} />;
+    case "profile":
+      return <ProfileDialog modal={m} />;
     case "mark":
       return <MarkDialog modal={m} />;
   }
@@ -1096,7 +1098,7 @@ export function ContextMenu() {
             Enviar su última respuesta a…
           </button>
         )}
-        {session.kind !== "shell" && (
+        {state.settings.codexBeta && session.kind !== "shell" && (
           <HandoffItems id={session.id} kind={session.kind} close={close} />
         )}
         {isUnread(session) ? (
@@ -1126,10 +1128,10 @@ export function ContextMenu() {
           role="menuitem"
           data-action="note"
           onClick={() =>
-            view.set({ menu: null, modal: { type: "note", id: session.id } })
+            view.set({ menu: null, modal: { type: "profile", id: session.id } })
           }
         >
-          {session.note ? "Editar la nota…" : "Dejar una nota…"}
+          Perfil y notas…
         </button>
         <button
           role="menuitem"

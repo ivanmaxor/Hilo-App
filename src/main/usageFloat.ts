@@ -52,7 +52,7 @@ export class UsageFloat {
   sync(): void {
     const { settings, ui } = this.deps.store.get();
     const { pinned } = usagePanel(ui.usagePanel);
-    if (!settings.usageMeter || (!pinned.claude && !pinned.codex)) {
+    if (!settings.usageMeter || !settings.codexBeta || (!pinned.claude && !pinned.codex)) {
       this.destroy();
       return;
     }

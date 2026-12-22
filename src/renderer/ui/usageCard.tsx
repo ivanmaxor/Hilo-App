@@ -48,19 +48,21 @@ interface Props {
   rows: UsageRow[];
   title: string;
   mini: boolean;
-  onMini: (mini: boolean) => void;
+  onMini?: (mini: boolean) => void;
+  /** Sin cabecera ni símbolos: el medidor como era sin «Codex (beta)». */
+  plain?: boolean;
   /** En la barra lateral: anclar. En la ventanita: devolverlo a la barra. */
   onPin?: () => void;
   onClose?: () => void;
 }
 
-export function UsageCard({ model, rows, title, mini, onMini, onPin, onClose }: Props) {
+export function UsageCard({ model, rows, title, mini, onMini, onPin, onClose, plain }: Props) {
   const name = MODEL_NAME[model];
   // En una línea va el uso de 5 horas, que es el que frena primero.
   const short = rows.find((r) => r.key === 'session') ?? rows[0];
   return (
     <div class={`usage${mini ? ' is-mini' : ''}`} title={title} data-usage={model === 'claude' ? 'full' : 'codex'} data-model={model}>
-      <div class="usage-head">
+      {!plain && <div class="usage-head">
         <span class="usage-name">{name}</span>
         {mini && short && (
           <span class={`usage-pct lvl-${usageLevel(short.used ?? 0)}`} data-window={short.key}>
@@ -73,7 +75,7 @@ export function UsageCard({ model, rows, title, mini, onMini, onPin, onClose }: 
               <PinIcon />
             </button>
           )}
-          <button class="icon-btn" data-act="mini" title={mini ? 'Ver completo' : 'Dejar en una línea'} aria-label={`${mini ? 'Ampliar' : 'Minimizar'} el uso de ${name}`} onClick={() => onMini(!mini)}>
+          <button class="icon-btn" data-act="mini" title={mini ? 'Ver completo' : 'Dejar en una línea'} aria-label={`${mini ? 'Ampliar' : 'Minimizar'} el uso de ${name}`} onClick={() => onMini?.(!mini)}>
             {mini ? <ExpandIcon /> : <MinimizeIcon />}
           </button>
           {onClose && (
@@ -82,7 +84,7 @@ export function UsageCard({ model, rows, title, mini, onMini, onPin, onClose }: 
             </button>
           )}
         </span>
-      </div>
+      </div>}
       {!mini && rows.length === 0 && (
         <span class="usage-empty">El uso de tu plan aparece con la próxima respuesta de {name}.</span>
       )}
@@ -99,7 +101,8 @@ export function UsageCard({ model, rows, title, mini, onMini, onPin, onClose }: 
               <span class={`usage-pct lvl-${level}`}>{r.used === null ? '—' : `${used} %`}</span>
               <span class="usage-reset">
                 {r.detail}
-                {r.resetsIn && (
+                {plain && r.resetsIn && `, se renueva en ${r.resetsIn}`}
+                {!plain && r.resetsIn && (
                   <span class="usage-in" title={`Se renueva en ${r.resetsIn}`} aria-label={`Se renueva en ${r.resetsIn}`}>
                     <ResetIcon />
                     {r.resetsIn}

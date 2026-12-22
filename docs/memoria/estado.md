@@ -1,10 +1,10 @@
 # Estado
 
-Actualizado: 2026-11-25.
+Actualizado: 2026-11-30.
 
 ## Versión publicada
 
-**1.4.0** (25-nov-2026), en las Releases de este repo, la primera firmada (D36). El mismo día salió antes la 1.4.0-rc.1 como versión de prueba; el dueño publicó la final sin esperar la prueba con personas, así que la guía del Issue #54 sigue pendiente y sirve para la 1.4.0.
+**1.4.3** (30-nov-2026), en las Releases de este repo: arregla el ícono del perfil, que en una sesión sin notas salía de 48 px. La **1.4.2** (27-nov) trajo: los botones de la ventana siguen el zoom de la interfaz (#60), y la rama y el tiempo en la lista de sesiones van apagados por defecto, con su interruptor en Ajustes > Sesiones. La 1.4.1 (25-nov) trajo el perfil de la sesión con bitácora (D39), las rutas relativas y el resumen del día (D38); la 1.4.0 fue la primera firmada (D36). La guía de prueba del Issue #54 sigue pendiente.
 
 Lo que trae cada versión está en `src/shared/changelog.ts` y se ve en Ajustes > Novedades.
 
@@ -16,7 +16,7 @@ Hasta la 1.3.9 el código se escribía en un repo privado y se copiaba aquí lim
 
 ## Pruebas e2e
 
-El CI corre las e2e en `windows-latest` (138 pasan y 19 se omiten: las de Claude real y las de red). Las tres que fallaban a veces eran carreras de tiempo de las pruebas, no fallas de la app (#3):
+El CI corre las e2e en `windows-latest` (143 pasan y 19 se omiten: las de Claude real y las de red). Las tres que fallaban a veces eran carreras de tiempo de las pruebas, no fallas de la app (#3):
 
 - `pestanas`, "cerrar desde el menú": Escape llegaba antes de que el diálogo lo escuchara. Ahora espera a que "Cancelar" tenga el foco.
 - `leak`, "libera la terminal": el atajo de cerrar ignora una pulsación a menos de 800 ms de la anterior, y la prueba pulsaba antes. Ahora espera esa ventana.

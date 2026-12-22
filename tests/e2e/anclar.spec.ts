@@ -8,6 +8,7 @@ import { cleanup, launch, makeState, newDataDir, ROOT } from './helpers';
 test('minimizar, anclar el uso en una ventanita y devolverlo a la barra', async () => {
   const dataDir = newDataDir();
   const state = makeState([{ id: uuid(), kind: 'claude', name: 'Una' }]);
+  state.settings.codexBeta = true;
   const ctx = await launch({ dataDir, state, width: 1100, height: 520 });
   const shots = join(ROOT, 'test-results', 'capturas');
   mkdirSync(shots, { recursive: true });
@@ -57,6 +58,7 @@ test('arranca con un dato de uso guardado y el medidor anclado', async () => {
   const resets = Math.floor(Date.now() / 1000) + 3600;
   writeFileSync(join(dataDir, 'hooks', `usage-${uuid()}.json`), JSON.stringify({ five_hour: { used: 11, resets_at: resets } }));
   const state = makeState([{ id: uuid(), kind: 'claude', name: 'Una' }]);
+  state.settings.codexBeta = true;
   state.ui.usagePanel = { pinned: { claude: true, codex: false }, mini: { claude: false, codex: false } };
   const ctx = await launch({ dataDir, state });
   try {

@@ -121,6 +121,9 @@ kbd { font: 11px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--
 .usage-empty { color: var(--faint); font-size: 11px; }
 .usage-in { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; }
 .usage-in svg { flex: none; }
+/* Sin «Codex (beta)» ni sesiones de Codex no hay nada que distinguir: la lista queda como siempre. */
+body:not([data-agents]) .agent-icon,
+body:not([data-agents]) .agent-slot { display: none; }
 .usage-head { display: flex; align-items: center; gap: 8px; min-height: 20px; }
 .usage-name { font-weight: 600; }
 .usage-actions { margin-left: auto; display: flex; gap: 2px; }
@@ -164,9 +167,11 @@ body.float button { -webkit-app-region: no-drag; }
 .project-head:hover .add, .project-head .add:focus-visible, .project-head:hover .folder, .project-head .folder:focus-visible { opacity: 1; }
 .row { position: relative; width: 100%; height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 14px; color: var(--muted); cursor: default; text-align: left; }
 .row .name { flex: 1; }
-/* Rama y tiempo en el estado, en la misma línea del nombre (decisión del dueño, #13): la fila sigue midiendo 28 px.
+/* Rama y tiempo en el estado, en la misma línea del nombre (#13), si están encendidos en Ajustes: desde la 1.4.2 van
+   apagados por defecto (decisión del dueño). La fila sigue midiendo 28 px.
    El nombre cede primero; la rama se corta con «…» y el tiempo no se corta nunca. */
-.row-text { flex: 1; min-width: 0; display: flex; flex-direction: row; align-items: center; gap: 8px; }
+/* overflow: un tiempo largo se corta aquí y no tapa el ícono de la nota ni los botones de la fila. */
+.row-text { flex: 1; min-width: 0; overflow: hidden; display: flex; flex-direction: row; align-items: center; gap: 8px; }
 .row-text .name { flex: 1 1 auto; min-width: 3ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-meta { flex: 0 1 auto; display: flex; gap: 6px; min-width: 0; max-width: 55%; font-size: 11px; color: var(--faint); }
 .row-meta .branch { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -213,7 +218,8 @@ body.float button { -webkit-app-region: no-drag; }
 .rail-cell.active { background: var(--raised-2); }
 
 /* Pestañas */
-.tabbar { flex: none; height: 36px; display: flex; background: var(--side); padding-right: 138px; -webkit-app-region: drag; }
+/* A la derecha, el hueco de los botones de la ventana, en px de la página: con el zoom no miden 138 (#60). */
+.tabbar { flex: none; height: 36px; display: flex; background: var(--side); padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 138px))); -webkit-app-region: drag; }
 .tabs { display: flex; min-width: 0; overflow-x: auto; scroll-padding-inline: 28px; scrollbar-width: none; -webkit-app-region: no-drag; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
@@ -460,6 +466,27 @@ mark { background: none; color: var(--accent); font-weight: 600; }
 .mark-grid .mark-pick { width: 30px; height: 30px; font-size: 17px; }
 .row .mark { flex: none; font-size: 12px; line-height: 1; max-width: 32px; overflow: hidden; }
 .row .note-mark { flex: none; color: var(--faint); }
+.row-profile { flex: none; display: grid; place-items: center; width: 18px; height: 20px; border-radius: 3px; color: var(--faint); }
+.row-profile:hover { background: var(--raised-2); color: var(--text); }
+/* No se llama .empty: esa es la pantalla vacía, con padding de 24 px (el ícono salía gigante). */
+.row-profile.no-notes { display: none; }
+.row:hover .row-profile.no-notes, .row-profile.no-notes:focus-visible { display: grid; }
+.profile { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px 4px; }
+.profile-field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+.profile-field input { font-size: 13px; }
+.profile .note-input { min-height: 0; }
+.profile-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 12px; }
+.profile-facts dt { color: var(--faint); }
+.profile-facts dd { margin: 0; display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.profile-facts code { overflow-wrap: anywhere; user-select: text; }
+.profile-heading { margin: 6px 0 0; font-size: 13px; font-weight: 600; }
+.profile .profile-draft { min-height: 60px; }
+.profile-row-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.profile-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.profile-log li { padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 4px; }
+.profile-log-head { display: flex; gap: 10px; align-items: baseline; font-size: 12px; color: var(--faint); }
+.profile-log-head time { margin-right: auto; }
+.profile-log p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .tab-name .mark { margin-right: 5px; font-size: 12px; }
 .note-input { width: 100%; min-height: 120px; resize: vertical; padding: 8px; background: var(--bg); border: 1px solid var(--field-line); border-radius: 4px; color: var(--text); font: inherit; line-height: 1.45; user-select: text; }
 .note-input:focus { outline: none; border-color: var(--accent); }

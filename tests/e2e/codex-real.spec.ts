@@ -4,6 +4,11 @@ import { expect, test } from '@playwright/test';
 import { uuid } from './claude-helpers';
 import { bufferText, cleanup, focusTerm, launch, makeState, newDataDir, ROOT, settle, status, waitStatus } from './helpers';
 
+const beta = (state: ReturnType<typeof makeState>) => {
+  state.settings.codexBeta = true;
+  return state;
+};
+
 /**
  * Prototipo de la idea 56: una sesión de Codex CLI dentro de Hilo, con su estado por OSC 7501.
  * Gasta unos pocos mensajes cortos del plan de la persona. Para no tocar `~/.codex`:
@@ -22,7 +27,7 @@ test.describe('Codex real (prototipo, idea 56)', () => {
   test('estado por OSC 7501: lista, trabaja, termina, pide permiso; marca en la barra y sin hooks de Claude', async () => {
     const dataDir = newDataDir();
     const a = uuid();
-    const ctx = await launch({ dataDir, state: makeState([{ id: a, kind: 'codex', name: 'Codex de prueba' }], cwd) });
+    const ctx = await launch({ dataDir, state: beta(makeState([{ id: a, kind: 'codex', name: 'Codex de prueba' }], cwd)) });
     try {
       const { page } = ctx;
       await page.evaluate((id) => (window as any).__hiloTest.selectSession(id), a);
@@ -143,7 +148,7 @@ test.describe('Codex real (prototipo, idea 56)', () => {
   test('relevo: un Codex recién abierto recibe el relevo completo en una línea y no lo envía', async () => {
     const dataDir = newDataDir();
     const a = uuid();
-    const ctx = await launch({ dataDir, state: makeState([{ id: a, kind: 'claude', name: 'Origen' }], cwd) });
+    const ctx = await launch({ dataDir, state: beta(makeState([{ id: a, kind: 'claude', name: 'Origen' }], cwd)) });
     try {
       const { page } = ctx;
       await page.locator(`.row[data-session="${a}"]`).click({ button: 'right' });

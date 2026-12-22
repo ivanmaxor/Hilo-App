@@ -14,6 +14,14 @@ export type SessionStatus =
   | 'error'
   | 'exited';
 
+/** Una entrada de la bitácora de una sesión. */
+export interface SessionNote {
+  id: string;
+  /** Cuándo se escribió, en milisegundos. */
+  at: number;
+  text: string;
+}
+
 export interface SessionRecord {
   id: string;
   /** El `--session-id` de Claude Code. Normalmente igual a `id`. */
@@ -30,8 +38,10 @@ export interface SessionRecord {
   mark?: string;
   /** Marcada a mano como no leída: se quita al abrirla. */
   unread?: boolean;
-  /** Una nota de la persona, que se ve aunque la sesión esté dormida. */
-  note?: string;
+  /** Para qué es la sesión, en pocas líneas. Se ve en su perfil. */
+  description?: string;
+  /** La bitácora de la persona, de la más vieja a la más nueva. Se ve aunque la sesión esté dormida. */
+  notes?: SessionNote[];
   /** El último mensaje, de la persona o de Claude, en milisegundos. */
   lastActiveAt?: number;
 }
@@ -109,12 +119,18 @@ export interface Settings {
   usageMeter: boolean;
   /** Claude con su pantalla clásica (como `/tui default`), para que el historial se desplace en Hilo (D31). */
   classicRenderer: boolean;
+  /** «Codex (beta)»: sesiones de Codex, su uso y el relevo. Apagado, Hilo es como sin él. */
+  codexBeta: boolean;
   /** La versión cuyas novedades ya se avisaron (D27). Vacío en una instalación nueva. */
   lastSeenVersion: string;
   /** Los últimos colores elegidos fuera de la paleta, del más nuevo al más viejo. */
   recentColors: string[];
   /** Colorear las sesiones de Claude sin mensajes desde hace 1 h, 5 h y 1 día (D30). */
   staleMarks: boolean;
+  /** En la lista de sesiones, la rama de git junto al nombre. Apagado por defecto desde la 1.4.2. */
+  showBranch: boolean;
+  /** En la lista de sesiones, cuánto lleva cada una en su estado. Apagado por defecto desde la 1.4.2. */
+  showStateTime: boolean;
   /** En el panel Cambios, los signos + y − además del color. */
   changesShowSigns: boolean;
   /** En el panel Cambios, todo el archivo en vez de solo las zonas cambiadas. */
@@ -216,7 +232,10 @@ export type Action =
   | { type: 'session/color'; id: string; color: string | null }
   | { type: 'session/mark'; id: string; mark: string | null }
   | { type: 'session/unread'; id: string; unread: boolean }
-  | { type: 'session/note'; id: string; note: string }
+  | { type: 'session/describe'; id: string; description: string }
+  | { type: 'session/noteAdd'; id: string; note: SessionNote }
+  | { type: 'session/noteEdit'; id: string; noteId: string; text: string }
+  | { type: 'session/noteRemove'; id: string; noteId: string }
   /** Solo las dispara el proceso principal: no están en la lista blanca del IPC. */
   | { type: 'session/adopt'; id: string; claudeId: string; cwd: string }
   | { type: 'session/active'; id: string; at: number }

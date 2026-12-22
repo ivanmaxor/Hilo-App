@@ -16,6 +16,7 @@ test('cada sesión muestra el ícono de su agente a la izquierda del estado, y l
     { id: x, kind: 'codex', name: 'Con Codex' },
     { id: s, kind: 'shell', name: 'Terminal' },
   ]);
+  state.settings.codexBeta = true;
   const ctx = await launch({ dataDir, state, width: 1100, height: 520 });
   const shots = join(ROOT, 'test-results', 'capturas');
   mkdirSync(shots, { recursive: true });

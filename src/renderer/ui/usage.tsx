@@ -17,7 +17,8 @@ function useNow(): number {
 function Meter({ model, rows, title, compact }: { model: UsageModel; rows: UsageRow[]; title: string; compact: boolean }) {
   const { state } = useStore(app);
   const panel = usagePanel(state.ui.usagePanel);
-  if (panel.pinned[model]) return null;
+  const beta = state.settings.codexBeta;
+  if (beta && panel.pinned[model]) return null;
 
   if (compact) {
     if (!rows.length) return null;
@@ -34,6 +35,8 @@ function Meter({ model, rows, title, compact }: { model: UsageModel; rows: Usage
   }
 
   const change = (patch: { pinned?: boolean; mini?: boolean }) => void dispatch({ type: "ui/usage", model, ...patch }).then(focusActive);
+  // Sin la beta, el medidor de siempre: sin nombre, sin anclar y con la frase completa.
+  if (!beta) return <UsageCard model={model} rows={rows} title={title} mini={false} plain />;
   return (
     <UsageCard model={model} rows={rows} title={title} mini={panel.mini[model]} onMini={(mini) => change({ mini })} onPin={() => change({ pinned: true })} />
   );
@@ -54,7 +57,7 @@ export function CodexUsageMeter({ compact = false }: { compact?: boolean }) {
   const { usage } = useStore(codexUsage);
   const { state } = useStore(app);
   const now = useNow();
-  if (!state.settings.usageMeter || !usage) return null;
+  if (!state.settings.codexBeta || !state.settings.usageMeter || !usage) return null;
   const age = `Plan de ChatGPT. Dato de hace ${formatSpan(now - usage.at)}, de la última sesión de Codex.`;
   return <Meter model="codex" rows={codexRows(usage, now)} title={age} compact={compact} />;
 }

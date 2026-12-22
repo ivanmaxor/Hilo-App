@@ -74,7 +74,7 @@ export type Modal =
   | { type: 'color'; target: ColorTarget }
   /** Cambiar la carpeta de un proyecto (#7): la elegida ya está guardada en el proceso principal, y aquí solo se muestra. */
   | { type: 'relocate'; projectId: string; pick: Extract<RelocatePick, { status: 'ok' }> }
-  | { type: 'note'; id: string }
+  | { type: 'profile'; id: string }
   | { type: 'mark'; id: string }
   | { type: 'confirm'; title: string; body: string; ok: string; danger: boolean; list?: string[]; resolve(ok: boolean): void };
 
@@ -1561,6 +1561,13 @@ export async function initController(): Promise<void> {
   api.onUsageAlert(onUsageAlert);
   void syncCustomSound();
   app.subscribe(() => void syncCustomSound());
+  // El icono de cada agente solo dice algo si hay más de uno: con la beta encendida o con sesiones de Codex.
+  const syncAgents = () => {
+    const { state } = app.get();
+    document.body.toggleAttribute('data-agents', state.settings.codexBeta || state.projects.some((p) => p.sessions.some((s) => s.kind === 'codex')));
+  };
+  app.subscribe(syncAgents);
+  syncAgents();
   api.onNotice((message) => toast(message));
   api.onUpdateStatus(onUpdateStatus);
   void api.updateGet().then(onUpdateStatus);

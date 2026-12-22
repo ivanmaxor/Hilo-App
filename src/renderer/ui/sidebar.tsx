@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { STATUS_LABEL, STATUS_PRIORITY } from '../../shared/statusMachine';
 import { allSessions, findSession } from '../../shared/reducer';
 import type { ProjectRecord, SessionRecord } from '../../shared/types';
+import { latestNote } from '../../shared/sessionNotes';
 import {
   app,
   attentionSessions,
@@ -109,11 +110,11 @@ export function sinceText(now: number, since: number): string {
   return now - since < 60_000 ? 'ahora' : formatSpan(now - since);
 }
 
-/** Rama y tiempo en el estado, en letra chica. Es lo único que se repinta cada minuto: la fila no se toca. */
-function RowMeta({ id }: { id: string }) {
+/** Rama y tiempo en el estado, en letra chica, si están encendidos en Ajustes. Es lo único que se repinta cada minuto. */
+function RowMeta({ id, branch, time }: { id: string; branch: boolean; time: boolean }) {
   const { now } = useStore(clock);
-  const head = headOf(id);
-  const since = sinceOf(id);
+  const head = branch ? headOf(id) : undefined;
+  const since = time ? sinceOf(id) : undefined;
   return (
     <span class="row-meta" data-meta={id}>
       {head && (
@@ -141,9 +142,12 @@ function SessionRow({ session, project, index, globalIndex }: { session: Session
   const lastMessage = session.kind === 'claude' && session.lastActiveAt ? `\nÚltimo mensaje hace ${formatSpan(now - session.lastActiveAt)}` : '';
   const head = headOf(session.id);
   const since = sinceOf(session.id);
-  const hasMeta = !renaming && (head !== undefined || since !== undefined);
+  const { showBranch, showStateTime } = state.settings;
+  const hasMeta = !renaming && ((showBranch && head !== undefined) || (showStateTime && since !== undefined));
   const stateTime = since !== undefined ? ` desde hace ${now - since < 60_000 ? 'menos de 1 min' : formatSpan(now - since)}` : '';
   const branchLine = head ? `\n${head.kind === 'detached' ? 'Commit suelto' : 'Rama'}: ${head.name}` : '';
+  const latest = latestNote(session);
+  const hasProfile = latest !== undefined || !!session.description;
 
   return (
     <div
@@ -151,7 +155,7 @@ function SessionRow({ session, project, index, globalIndex }: { session: Session
       style={session.color ? { '--seg': session.color } : undefined}
       data-session={session.id}
       draggable={!renaming}
-      title={`${session.name}\n${STATUS_LABEL[status]}${stateTime}${subagents ? `, ${subagentsLabel(subagents)}` : ''}${session.unread ? ', marcada como no leída' : ''}${lastMessage}${branchLine}\n${session.cwd}${session.note ? `\n\nNota: ${session.note}` : ''}`}
+      title={`${session.name}\n${STATUS_LABEL[status]}${stateTime}${subagents ? `, ${subagentsLabel(subagents)}` : ''}${session.unread ? ', marcada como no leída' : ''}${lastMessage}${branchLine}\n${session.cwd}${session.description ? `\n\n${session.description}` : ''}${latest ? `\n\nÚltima nota: ${latest.text}` : ''}`}
       onClick={() => void selectSession(session.id, { delayWake: true })}
       onDblClick={(e) => {
         e.preventDefault();
@@ -202,10 +206,24 @@ function SessionRow({ session, project, index, globalIndex }: { session: Session
       ) : (
         <span class="row-text">
           <span class="name">{session.name}</span>
-          {hasMeta && <RowMeta id={session.id} />}
+          {hasMeta && <RowMeta id={session.id} branch={showBranch} time={showStateTime} />}
         </span>
       )}
-      {session.note && <NoteIcon />}
+      {!renaming && (
+        <button
+          class={`row-profile${hasProfile ? '' : ' no-notes'}`}
+          data-action="profile"
+          title={hasProfile ? 'Perfil y notas: ver la bitácora y agregar una nota' : 'Perfil y notas'}
+          aria-label={`Perfil y notas de ${session.name}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            view.set({ menu: null, modal: { type: 'profile', id: session.id } });
+          }}
+          onDblClick={(e) => e.stopPropagation()}
+        >
+          <NoteIcon />
+        </button>
+      )}
       {session.kind === 'shell' && <ShellMark />}
       <SubagentsBadge count={subagents} />
       {unread && <span class="unread-dot" aria-hidden="true" />}
@@ -392,7 +410,7 @@ function Rail() {
               key={s.id}
               class={`rail-cell${state.ui.activeSessionId === s.id ? ' active' : ''}${staleClass(s)}`}
               data-session={s.id}
-              title={`${s.mark ? `${s.mark} ` : ''}${s.name}\n${STATUS_LABEL[statusOf(s.id)]}${s.note ? `\n\nNota: ${s.note}` : ''}`}
+              title={`${s.mark ? `${s.mark} ` : ''}${s.name}\n${STATUS_LABEL[statusOf(s.id)]}${latestNote(s) ? `\n\nÚltima nota: ${latestNote(s)!.text}` : ''}`}
               aria-label={`${s.name}: ${STATUS_LABEL[statusOf(s.id)]}`}
               onClick={() => void selectSession(s.id)}
               onContextMenu={(e) => {

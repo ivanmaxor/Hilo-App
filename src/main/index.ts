@@ -1,7 +1,8 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, Notification, screen, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { checkTools } from './tools';
 import type { ToolCheck } from '../shared/types';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { RESTORE_FILE, restorePoint } from '../shared/restorePoint';
 import { access, stat } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { release } from 'node:os';
@@ -264,7 +265,7 @@ function createWindow(): void {
     title: APP_NAME,
     backgroundColor: dark ? '#1a1b1e' : '#f6f6f7',
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: dark ? '#17181b' : '#ececee', symbolColor: dark ? '#b8b9bf' : '#3a3b40', height: 36 },
+    titleBarOverlay: titleBarOverlay(dark, state.settings.appZoom),
     webPreferences: {
       preload: join(__dirname, '..', 'preload', 'index.js'),
       contextIsolation: true,
@@ -389,7 +390,7 @@ const isCells = (v: unknown): v is number => isInt(v) && v <= 2000;
 
 const ALLOWED_ACTIONS = new Set<Action['type']>([
   'project/add', 'project/rename', 'project/color', 'project/collapse', 'project/remove', 'project/move',
-  'session/add', 'session/rename', 'session/color', 'session/mark', 'session/unread', 'session/note', 'session/remove', 'session/move',
+  'session/add', 'session/rename', 'session/color', 'session/mark', 'session/unread', 'session/describe', 'session/noteAdd', 'session/noteEdit', 'session/noteRemove', 'session/remove', 'session/move',
   'ui/select', 'ui/layout', 'ui/pane', 'ui/paneInsert', 'ui/paneRemove', 'ui/activePane', 'ui/tabClose', 'ui/tree', 'ui/sidebar', 'ui/usage', 'settings/set',
 ]);
 
@@ -527,6 +528,10 @@ function registerIpc(): void {
     if (action.type === 'settings/set') {
       // Se sanean juntos con lo que ya hay: un valor inválido se descarta.
       const current = store.get().settings;
+      // La copia va antes del cambio: si no se puede escribir, Codex no se enciende.
+      if (action.patch.codexBeta === true && !current.codexBeta) {
+        writeFileSync(join(dataDir, RESTORE_FILE), JSON.stringify(restorePoint(store.get()), null, 2));
+      }
       store.dispatch({ type: 'settings/set', patch: sanitizeSettings({ ...current, ...action.patch }, current) });
     } else {
       store.dispatch(action);
@@ -796,15 +801,27 @@ function appInfo(): AppInfo {
   };
 }
 
+/**
+ * Los botones de la ventana (minimizar, maximizar, cerrar) miden lo mismo que la barra de pestañas, que crece y
+ * se achica con el zoom de la interfaz (#60). El hueco que les deja la barra lo mide la página con
+ * `env(titlebar-area-width)`.
+ */
+function titleBarOverlay(dark: boolean, appZoom: number): { color: string; symbolColor: string; height: number } {
+  return { color: dark ? '#17181b' : '#ececee', symbolColor: dark ? '#b8b9bf' : '#3a3b40', height: Math.round((36 * appZoom) / 100) };
+}
+
 function applyAppZoom(): void {
-  if (win && !win.isDestroyed()) win.webContents.setZoomFactor(store.get().settings.appZoom / 100);
+  if (!win || win.isDestroyed()) return;
+  const { appZoom, theme } = store.get().settings;
+  win.webContents.setZoomFactor(appZoom / 100);
+  win.setTitleBarOverlay(titleBarOverlay(theme === 'dark', appZoom));
 }
 
 function applyTheme(theme: PersistedState['settings']['theme']): void {
   if (!win) return;
   const dark = theme === 'dark';
   win.setBackgroundColor(dark ? '#1a1b1e' : '#f6f6f7');
-  win.setTitleBarOverlay({ color: dark ? '#17181b' : '#ececee', symbolColor: dark ? '#b8b9bf' : '#3a3b40', height: 36 });
+  win.setTitleBarOverlay(titleBarOverlay(dark, store.get().settings.appZoom));
 }
 
 store.subscribe((state, action) => {
