@@ -241,7 +241,7 @@ function sanitizeSession(raw: unknown): SessionRecord | null {
   const session: SessionRecord = {
     id: raw.id,
     claudeId: isClaudeId(raw.claudeId) ? raw.claudeId : isClaudeId(raw.id) ? raw.id : randomUUID(),
-    kind: raw.kind === 'shell' ? 'shell' : 'claude',
+    kind: raw.kind === 'shell' || raw.kind === 'codex' ? raw.kind : 'claude',
     name: typeof raw.name === 'string' ? raw.name.slice(0, MAX_NAME) : 'Sesión',
     color: typeof raw.color === 'string' && isColor(raw.color) ? raw.color : null,
     cwd: raw.cwd,

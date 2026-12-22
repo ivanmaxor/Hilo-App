@@ -24,7 +24,7 @@ import {
   headOf,
   sinceOf,
 } from '../controller';
-import { Chevron, FolderIcon, GearIcon, MoreIcon, NoteIcon, PanelIcon, PlusIcon, ShellMark, StatusIcon, SubagentsBadge, subagentsLabel } from './icons';
+import { Chevron, CodexMark, FolderIcon, GearIcon, MoreIcon, NoteIcon, PanelIcon, PlusIcon, ShellMark, StatusIcon, SubagentsBadge, subagentsLabel } from './icons';
 import { UsageMeter } from './usage';
 import { formatSpan } from '../../shared/usage';
 
@@ -205,6 +205,7 @@ function SessionRow({ session, project, index, globalIndex }: { session: Session
       )}
       {session.note && <NoteIcon />}
       {session.kind === 'shell' && <ShellMark />}
+      {session.kind === 'codex' && <CodexMark />}
       <SubagentsBadge count={subagents} />
       {unread && <span class="unread-dot" aria-hidden="true" />}
       {v.ctrlHeld && globalIndex < 9 && <kbd class="idx">{globalIndex + 1}</kbd>}

@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, promises as fsp } from 'node:fs';
 import { join } from 'node:path';
-import { OscTitleScanner, classifyTitle, isClaudeTitle } from '../shared/oscScanner';
+import { OscAgentScanner, OscTitleScanner, classifyTitle, isClaudeTitle } from '../shared/oscScanner';
 import { findSession, allSessions } from '../shared/reducer';
 import { initialState, transition, type MachineEvent, type MachineState } from '../shared/statusMachine';
 import type { BackgroundProcess, GitHead, RuntimeMap, SessionRecord, SessionRuntime, SessionStatus } from '../shared/types';
+import { buildCodexArgs, resolveCodex } from './codex';
 import { buildClaudeArgs, buildCommandLine, buildEnv, claudeConfigDir, commandFor, defaultShell, resolveClaude, transcriptExists, transcriptMtime } from './claude';
 import { branchOf } from './git';
 import { HookChannel } from './hooks';
@@ -47,6 +48,8 @@ interface Live {
   wrapped: boolean;
   session: SessionRecord;
   scanner: OscTitleScanner;
+  /** Solo en Codex: lo que anuncia por OSC 7501 (idea 56). */
+  agentScanner?: OscAgentScanner;
   requested: boolean;
   startedAt: number;
   lastActivity: number;
@@ -348,6 +351,14 @@ export class SessionController {
     const live = this.live.get(id);
     if (!live) return;
     live.lastActivity = Date.now();
+    if (live.agentScanner) {
+      // Codex anuncia su estado por OSC 7501: no hace falta leer títulos ni hooks.
+      for (const signal of live.agentScanner.feed(data)) {
+        live.lastSignalAt = Date.now();
+        this.apply(id, { t: 'agent', state: signal.state });
+      }
+      return;
+    }
     if (live.session.kind !== 'claude') {
       // Una PowerShell donde se abrió Claude: su título lo delata (D30).
       for (const title of live.scanner.feed(data)) {
@@ -428,6 +439,14 @@ export class SessionController {
         const shell = parts ? { file: parts[0]!, args: parts.slice(1) } : defaultShell();
         file = shell.file;
         commandLine = buildCommandLine(shell.args);
+      } else if (session.kind === 'codex') {
+        const codex = resolveCodex();
+        if (!codex) {
+          this.fail(session, 'No se encontró codex en el PATH.\nInstálalo con npm (@openai/codex) e inicia sesión con "codex login" desde una terminal.');
+          return;
+        }
+        command = codex;
+        ({ file, commandLine, wrapped } = commandFor(codex, buildCodexArgs(session)));
       } else {
         const settings = this.store.get().settings;
         const claude = resolveClaude(settings.claudePath);
@@ -477,7 +496,8 @@ export class SessionController {
       cols,
       rows,
     };
-    if (session.kind === 'claude') {
+    if (session.kind === 'codex') live.agentScanner = new OscAgentScanner();
+    if (session.kind === 'claude' || session.kind === 'codex') {
       live.command = command;
       live.startTimer = setTimeout(() => this.apply(id, { t: 'startTimeout' }), START_TIMEOUT_MS);
       live.startTimer.unref();

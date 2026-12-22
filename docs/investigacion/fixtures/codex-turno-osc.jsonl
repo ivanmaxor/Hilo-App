@@ -1,0 +1,35 @@
+{"meta": {"name": "codex-turno", "agent": "codex-cli 0.179.0", "nota": "Solo las secuencias OSC 0 y 7501 de la grabación; sin pantalla ni rutas. Un turno corto con el modelo barato."}}
+{"t": 1120, "data": "\u001b]7501;state=blocked:app=codex:kind=permission:id=startup/hooks\u001b\\"}
+{"t": 2008, "data": "\u001b]7501;state=clear:id=startup/hooks\u001b\\"}
+{"t": 2048, "data": "\u001b]0;trabajo\u0007"}
+{"t": 2437, "data": "\u001b]7501;state=idle:app=codex\u001b\\"}
+{"t": 2441, "data": "\u001b]0;⠸ trabajo\u0007"}
+{"t": 2446, "data": "\u001b]0;⠼ trabajo\u0007"}
+{"t": 2602, "data": "\u001b]0;⠴ trabajo\u0007"}
+{"t": 2689, "data": "\u001b]0;trabajo\u0007"}
+{"t": 4853, "data": "\u001b]7501;state=working:app=codex\u001b\\"}
+{"t": 4890, "data": "\u001b]0;⠇ trabajo\u0007"}
+{"t": 4959, "data": "\u001b]0;⠏ trabajo\u0007"}
+{"t": 5056, "data": "\u001b]0;⠋ trabajo\u0007"}
+{"t": 5191, "data": "\u001b]0;⠙ trabajo\u0007"}
+{"t": 5269, "data": "\u001b]0;⠹ trabajo\u0007"}
+{"t": 5392, "data": "\u001b]0;⠸ trabajo\u0007"}
+{"t": 5484, "data": "\u001b]0;⠼ trabajo\u0007"}
+{"t": 5577, "data": "\u001b]0;⠴ trabajo\u0007"}
+{"t": 5646, "data": "\u001b]0;⠦ Responde solo con la palabra: ok | trabajo\u0007"}
+{"t": 5763, "data": "\u001b]0;⠧ Responde solo con la palabra: ok | trabajo\u0007"}
+{"t": 5855, "data": "\u001b]0;⠇ Responde solo con la palabra: ok | trabajo\u0007"}
+{"t": 5966, "data": "\u001b]0;⠏ Responde solo con la palabra: ok | trabajo\u0007"}
+{"t": 6090, "data": "\u001b]0;⠋ Responde solo con la palabra: ok | trabajo\u0007"}
+{"t": 6168, "data": "\u001b]0;⠙ Responde solo con la palabra: ok | trabajo\u0007"}
+{"t": 6264, "data": "\u001b]0;⠹ Responde solo con la palabra: ok | trabajo\u0007"}
+{"t": 6389, "data": "\u001b]0;⠸ Responde solo con la palabra: ok | trabajo\u0007"}
+{"t": 6545, "data": "\u001b]0;⠼ Responde solo con la palabra: ok | trabajo\u0007"}
+{"t": 6655, "data": "\u001b]0;⠦ Responde solo con la palabra: ok | trabajo\u0007"}
+{"t": 6748, "data": "\u001b]0;Responde solo con la palabra: ok | trabajo\u0007"}
+{"t": 6753, "data": "\u001b]7501;state=done:app=codex\u001b\\"}
+{"t": 7227, "data": "\u001b]0;Responder solo ok | trabajo\u0007"}
+{"t": 12080, "data": "\u001b]7501;state=idle:app=codex\u001b\\"}
+{"t": 12912, "data": "\u001b]0;\u0007"}
+{"t": 12914, "data": "\u001b]7501;state=clear\u001b\\"}
+{"t": 13446, "exit": 0}

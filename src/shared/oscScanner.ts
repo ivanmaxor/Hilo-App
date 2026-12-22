@@ -1,16 +1,18 @@
 /**
- * Escáner de títulos OSC 0 y 2 para flujos partidos en trozos arbitrarios.
+ * Escáner de OSC para flujos partidos en trozos arbitrarios.
  * Claude termina los OSC con ST (ESC \); ConPTY del sistema los normaliza a BEL.
  * Se aceptan los dos.
  */
 const MAX_OSC = 4096;
 
-export class OscTitleScanner {
+/** Devuelve lo que `parse` saque de cada OSC completo, en orden. Lo que no sirve se descarta. */
+class OscScanner<T> {
   private pending = '';
 
-  /** Devuelve los títulos completos encontrados en este trozo, en orden. */
-  feed(chunk: string): string[] {
-    const titles: string[] = [];
+  constructor(private readonly parse: (body: string) => T | null) {}
+
+  feed(chunk: string): T[] {
+    const found: T[] = [];
     let data = this.pending ? this.pending + chunk : chunk;
     this.pending = '';
     let pos = 0;
@@ -19,19 +21,47 @@ export class OscTitleScanner {
       if (start < 0) {
         // Un ESC al final puede ser el inicio de un OSC partido.
         if (data.endsWith('\x1b')) this.pending = '\x1b';
-        return titles;
+        return found;
       }
       const end = findTerminator(data, start + 2);
       if (end === null) {
         const rest = data.slice(start);
-        // Secuencia demasiado larga: no es un título, se descarta.
+        // Secuencia demasiado larga: no es lo que se busca, se descarta.
         if (rest.length <= MAX_OSC) this.pending = rest;
-        return titles;
+        return found;
       }
-      const title = end.aborted ? null : parseTitle(data.slice(start + 2, end.index));
-      if (title !== null) titles.push(title);
+      const item = end.aborted ? null : this.parse(data.slice(start + 2, end.index));
+      if (item !== null) found.push(item);
       pos = end.next;
     }
+  }
+}
+
+/** Títulos OSC 0 y 2. */
+export class OscTitleScanner extends OscScanner<string> {
+  constructor() {
+    super(parseTitle);
+  }
+}
+
+/** Estados que anuncia Codex (OSC 7501). `done` llega al acabar el turno, antes de `idle`; `clear` quita un bloqueo anunciado antes. */
+export type AgentState = 'idle' | 'working' | 'done' | 'blocked' | 'clear';
+
+export interface AgentSignal {
+  state: AgentState;
+  app?: string;
+  /** Con `blocked`: `permission`, entre otros. */
+  kind?: string;
+  id?: string;
+}
+
+/**
+ * OSC 7501, observado en Codex 0.179.0: `7501;state=working:app=codex`, y `blocked` con `kind=permission`.
+ * Claude Code solo lo consulta (`7501;?`): eso no es un estado y se descarta. Ver docs/investigacion/R7-señales-codex.md.
+ */
+export class OscAgentScanner extends OscScanner<AgentSignal> {
+  constructor() {
+    super(parseAgentState);
   }
 }
 
@@ -54,6 +84,26 @@ function parseTitle(body: string): string | null {
   if (semi < 0) return null;
   const code = body.slice(0, semi);
   return code === '0' || code === '2' ? body.slice(semi + 1) : null;
+}
+
+const AGENT_STATES: readonly string[] = ['idle', 'working', 'done', 'blocked', 'clear'];
+const MAX_FIELD = 64;
+
+function parseAgentState(body: string): AgentSignal | null {
+  if (!body.startsWith('7501;')) return null;
+  let state: AgentState | null = null;
+  const signal: Omit<AgentSignal, 'state'> = {};
+  for (const field of body.slice(5).split(':')) {
+    const eq = field.indexOf('=');
+    if (eq < 0) continue;
+    const key = field.slice(0, eq);
+    const value = field.slice(eq + 1, eq + 1 + MAX_FIELD);
+    if (key === 'state' && AGENT_STATES.includes(value)) state = value as AgentState;
+    else if (key === 'app') signal.app = value;
+    else if (key === 'kind') signal.kind = value;
+    else if (key === 'id') signal.id = value;
+  }
+  return state === null ? null : { state, ...signal };
 }
 
 export type TitleKind = 'working' | 'ready' | 'other';

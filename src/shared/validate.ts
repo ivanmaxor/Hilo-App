@@ -56,7 +56,7 @@ function isSession(v: unknown): v is SessionRecord {
     !!s &&
     isSafeId(s.id) &&
     isClaudeId(s.claudeId) &&
-    (s.kind === 'claude' || s.kind === 'shell') &&
+    (s.kind === 'claude' || s.kind === 'shell' || s.kind === 'codex') &&
     isName(s.name) &&
     isColor(s.color ?? null) &&
     isPath(s.cwd) &&

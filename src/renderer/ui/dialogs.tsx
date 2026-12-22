@@ -306,7 +306,23 @@ function NewSessionDialog({
           >
             PowerShell
           </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={kind === "codex"}
+            class={kind === "codex" ? "on" : ""}
+            onClick={() => setKind("codex")}
+          >
+            Codex
+          </button>
         </div>
+        {kind === "codex" && (
+          <p class="dialog-body">
+            Prototipo. Usa el login de Codex que ya tengas (codex login). Hilo
+            no lee ~/.codex y esta sesión no se retoma: al despertarla empieza
+            de cero.
+          </p>
+        )}
         <label class="field">
           <span>Proyecto</span>
           <div class="field-row">

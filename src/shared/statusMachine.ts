@@ -1,3 +1,4 @@
+import type { AgentState } from './oscScanner';
 import type { SessionKind, SessionStatus } from './types';
 
 /**
@@ -30,6 +31,8 @@ export type MachineEvent =
   | { t: 'spawn' }
   | { t: 'title'; kind: 'working' | 'ready' | 'other' }
   | { t: 'hook'; name: HookName }
+  /** Lo que anuncia el propio agente por OSC 7501 (Codex). Claude no lo usa. */
+  | { t: 'agent'; state: AgentState }
   | { t: 'sessionFile'; status: 'busy' | 'idle' | 'waiting' }
   | { t: 'startTimeout' }
   | { t: 'viewed' }
@@ -104,6 +107,26 @@ export function transition(s: MachineState, ev: MachineEvent, now: number): Mach
         case 'AskUserQuestion':
         case 'Notification':
           return { ...s, status: 'waiting', stopLatchUntil: 0, blockedAtStart: false };
+      }
+      return s;
+
+    case 'agent':
+      switch (ev.state) {
+        case 'working':
+          return { ...s, status: 'working', stopLatchUntil: 0, blockedAtStart: false };
+        case 'blocked':
+          return { ...s, status: 'waiting', stopLatchUntil: 0, blockedAtStart: false };
+        case 'done':
+          // Acabó el turno. Sigue un `idle`, que no la baja de "sin leer".
+          return s.status === 'working' || s.status === 'waiting' ? { ...s, status: 'done', stopLatchUntil: 0, blockedAtStart: false } : s;
+        case 'idle':
+          // Terminó de trabajar: queda sin leer hasta que se mire. Si solo estaba arrancando o esperando, queda lista.
+          if (s.status === 'working') return { ...s, status: 'done', stopLatchUntil: 0 };
+          if (s.status === 'starting' || s.status === 'waiting') return { ...s, status: 'idle', blockedAtStart: false };
+          return s;
+        case 'clear':
+          // Se quitó el bloqueo: lo siguiente que anuncie (working o idle) dice cómo sigue.
+          return s.status === 'waiting' ? { ...s, status: 'idle', blockedAtStart: false } : s;
       }
       return s;
 

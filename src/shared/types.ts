@@ -1,6 +1,6 @@
 import type { PaneEdge, PaneNode } from './paneLayout';
 import type { SoundChoice } from './sounds';
-export type SessionKind = 'claude' | 'shell';
+export type SessionKind = 'claude' | 'shell' | 'codex';
 
 /** Estado que se ve en el ícono. `done` es el verde "no leído". */
 export type SessionStatus =

@@ -542,7 +542,9 @@ export class TerminalManager {
         return false;
       case 'Shift+Enter':
         // Claude Code en Windows no ve el modificador. ESC CR es lo que inserta un salto de línea.
-        if (entry.kind === 'claude') {
+        // Codex también lo entiende siempre. Su Shift+Enter depende del teclado extendido, que activa un instante
+        // después de arrancar: antes de eso xterm manda un Enter común y el mensaje a medias se envía (R7).
+        if (entry.kind === 'claude' || entry.kind === 'codex') {
           if (isDown) {
             event.preventDefault();
             this.sendInput(entry, '\x1b\r');

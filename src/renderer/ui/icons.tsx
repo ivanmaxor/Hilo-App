@@ -128,6 +128,15 @@ export function ShellMark() {
   );
 }
 
+export function CodexMark() {
+  return (
+    <svg class="codex-mark" viewBox="0 0 14 14" width="13" height="13" role="img" aria-label="Codex">
+      <rect x="1.2" y="1.2" width="11.6" height="11.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" />
+      <path d="M8.6 5.2A2.6 2.6 0 1 0 8.6 8.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+    </svg>
+  );
+}
+
 export function GearIcon() {
   return (
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
