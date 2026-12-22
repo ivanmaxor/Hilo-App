@@ -1,6 +1,6 @@
 # Estado
 
-Actualizado: 2026-11-30.
+Actualizado: 2026-12-22.
 
 ## Versión publicada
 
@@ -9,6 +9,10 @@ Actualizado: 2026-11-30.
 Lo que trae cada versión está en `src/shared/changelog.ts` y se ve en Ajustes > Novedades.
 
 Hilo se actualiza sola desde las Releases y la usan personas reales todos los días: lo que se publica les llega. Por eso las versiones las saca solo el dueño (ver [colaboracion.md](colaboracion.md)).
+
+## Lo que se está evaluando
+
+Sumar Codex y otros agentes a Hilo. El plan por fases, lo que ya se probó y lo que decide el dueño están en [progreso.md](progreso.md), y el orden de trabajo, en [paso-a-paso.md](paso-a-paso.md). De ahí solo están aprobadas las ideas 52 a 55, de @dedalexcr7.
 
 ## Desde el 2026-11-23: un solo repo
 
