@@ -673,6 +673,7 @@ function registerIpc(): void {
   });
 
   handle('usage:get', () => sessions.planUsage());
+  handle('usage:codexGet', () => sessions.codexUsage());
   handle('usage:listen', () => {
     usageListening = true;
     usageAlerter.check(sessions.planUsage());

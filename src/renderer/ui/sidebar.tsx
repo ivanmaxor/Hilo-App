@@ -25,7 +25,7 @@ import {
   sinceOf,
 } from '../controller';
 import { AgentIcon, Chevron, FolderIcon, GearIcon, MoreIcon, NoteIcon, PanelIcon, PlusIcon, ShellMark, StatusIcon, SubagentsBadge, subagentsLabel } from './icons';
-import { UsageMeter } from './usage';
+import { CodexUsageMeter, UsageMeter } from './usage';
 import { formatSpan } from '../../shared/usage';
 import { APP_NAME } from '../../shared/variant';
 
@@ -421,6 +421,7 @@ export function Sidebar({ narrow }: { narrow: boolean }) {
         <div class="brand" aria-hidden="true" />
         <Rail />
         <UsageMeter compact />
+        <CodexUsageMeter compact />
         <footer class="side-foot rail-foot">
           {!narrow && (
             <button class="icon-btn" title={`Mostrar la barra lateral (${keysOf('toggleSidebar')})`} aria-label="Mostrar la barra lateral" onClick={() => void dispatch({ type: 'ui/sidebar', collapsed: false }).then(focusActive)}>
@@ -452,6 +453,7 @@ export function Sidebar({ narrow }: { narrow: boolean }) {
         )}
       </div>
       <UsageMeter />
+      <CodexUsageMeter />
       <NeedsYou />
       <footer class="side-foot">
         <span class="foot-hint" title="Saltar a una sesión">

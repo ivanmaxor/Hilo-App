@@ -12,6 +12,7 @@ import { allSessions, findSession } from '../shared/reducer';
 import { replyTargetProblem } from '../shared/lastMessage';
 import { SECRET_LABELS } from '../shared/secretScan';
 import { buildKeymap, eventToKeys, isModifierOnly, prettyKeys, SHORTCUTS } from '../shared/shortcuts';
+import type { CodexUsage } from '../shared/codexUsage';
 import type {
   Action,
   AppInfo,
@@ -1286,6 +1287,12 @@ export function runCommand(action: string): void {
 /** Lo único que tiene sentido repetir manteniendo pulsado. */
 const REPEATABLE = new Set(['zoomIn', 'zoomOut', 'nextSession', 'prevSession', 'paneLeft', 'paneRight', 'paneUp', 'paneDown']);
 
+function inCodexTerminal(): boolean {
+  if (!document.activeElement?.classList.contains('xterm-helper-textarea')) return false;
+  const id = app.get().state.ui.activeSessionId;
+  return !!id && app.get().state.projects.some((p) => p.sessions.some((s) => s.id === id && s.kind === 'codex'));
+}
+
 function installKeyboard(): void {
   let keymap = buildKeymap(app.get().state.settings.shortcuts);
   let prev = app.get().state.settings.shortcuts;
@@ -1330,6 +1337,9 @@ function installKeyboard(): void {
       if (inputOnAsleep(event) || inputWithoutFocus(event) || openMenuFromKeyboard(event)) return;
       const action = keymap.get(eventToKeys(event));
       if (!action) return;
+      // En Codex, F2 abre sus avisos y no se puede reasignar: con el foco en su terminal es para él.
+      // Se renombra con doble clic o desde el menú de la sesión.
+      if (action === 'rename' && eventToKeys(event) === 'F2' && inCodexTerminal()) return;
       // En un campo de texto, Ctrl+Shift+Z es rehacer: no debe dormir la sesión.
       const tag = document.activeElement?.tagName;
       const inField = tag === 'INPUT' || (tag === 'TEXTAREA' && !document.activeElement?.classList.contains('xterm-helper-textarea'));
@@ -1415,7 +1425,13 @@ export async function offerSetupGuide(): Promise<void> {
 /** Uso del plan de Claude: lo último que dijo alguna sesión de Hilo (D25). */
 export const planUsage = createStore<{ usage: PlanUsage | null }>({ usage: null });
 
+export const codexUsage = createStore<{ usage: CodexUsage | null }>({ usage: null });
+
 export async function initController(): Promise<void> {
+  void api.codexUsageGet().then((usage) => {
+    if (usage && !codexUsage.get().usage) codexUsage.set({ usage });
+  });
+  api.onCodexUsage((usage) => codexUsage.set({ usage }));
   void api.usageGet().then((usage) => {
     if (usage && (!planUsage.get().usage || usage.at >= planUsage.get().usage!.at)) planUsage.set({ usage });
   });

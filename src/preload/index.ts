@@ -47,6 +47,8 @@ const api = {
   pathExists: (p: string) => ipcRenderer.invoke('path:exists', p),
   toolsCheck: () => ipcRenderer.invoke('tools:check'),
   usageGet: () => ipcRenderer.invoke('usage:get'),
+  codexUsageGet: () => ipcRenderer.invoke('usage:codexGet'),
+  onCodexUsage: (cb: Listener) => subscribe('usage:codex', cb),
   lastMessage: (id: string, forSend?: boolean) => ipcRenderer.invoke('session:lastMessage', id, forSend === true),
   markRead: (id: string) => ipcRenderer.invoke('session:markRead', id),
   openProjectFolder: (id: string) => ipcRenderer.invoke('project:openFolder', id),

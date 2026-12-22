@@ -10,6 +10,7 @@ import { buildClaudeArgs, buildCommandLine, buildEnv, claudeConfigDir, commandFo
 import { branchOf } from './git';
 import { HookChannel } from './hooks';
 import type { PlanUsage } from '../shared/usage';
+import { parseCodexTitle, type CodexUsage } from '../shared/codexUsage';
 import { formatCopiedMessage, formatSentMessage, lastAssistantText } from '../shared/lastMessage';
 import { readTranscriptTail } from './claude';
 import { backgroundProcesses, descendants, killPid, shellChildren, snapshotProcesses, taskkillTree, type ProcInfo } from './processes';
@@ -189,6 +190,12 @@ export class SessionController {
     return forSend ? formatSentMessage(found.session.name, text) : formatCopiedMessage(found.session.name, text);
   }
 
+  private lastCodexUsage: CodexUsage | null = null;
+
+  codexUsage(): CodexUsage | null {
+    return this.lastCodexUsage;
+  }
+
   planUsage(): PlanUsage | null {
     return this.hooks.lastUsage();
   }
@@ -356,6 +363,14 @@ export class SessionController {
       for (const signal of live.agentScanner.feed(data)) {
         live.lastSignalAt = Date.now();
         this.apply(id, { t: 'agent', state: signal.state });
+      }
+      // El título trae el uso del plan de ChatGPT. Cambia a cada paso del indicador: solo se avisa si cambió el dato.
+      for (const title of live.scanner.feed(data)) {
+        const usage = parseCodexTitle(title, Date.now());
+        if (!usage) continue;
+        const prev = this.lastCodexUsage;
+        this.lastCodexUsage = usage;
+        if (!prev || prev.session !== usage.session || prev.week !== usage.week) this.events.send('usage:codex', usage);
       }
       return;
     }

@@ -552,6 +552,18 @@ export class TerminalManager {
           return false;
         }
         return true;
+      case 'Alt+P':
+        // En Claude Code, Alt+P cambia el modelo. Codex no tiene atajo para eso: se escribe /model.
+        // El Enter va aparte: en el mismo envío Codex lo toma como parte de un pegado.
+        if (entry.kind !== 'codex') return true;
+        if (isDown) {
+          event.preventDefault();
+          if (!event.repeat) {
+            this.sendInput(entry, '/model');
+            setTimeout(() => this.sendInput(entry, '\r'), 250);
+          }
+        }
+        return false;
       default:
         // Alt+V y el resto pasan tal cual: Claude lee la imagen del portapapeles por su cuenta.
         return true;

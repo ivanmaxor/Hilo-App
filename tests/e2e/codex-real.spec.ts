@@ -53,6 +53,24 @@ test.describe('Codex real (prototipo, idea 56)', () => {
       await settle(600);
       expect(await bufferText(page, a)).not.toMatch(/epsilon\s*$/m);
 
+      // El uso del plan llega por el título y sale en la barra lateral.
+      await expect(page.locator('[data-usage="codex"] .usage-row').first()).toBeVisible({ timeout: 30_000 });
+
+      // F2 en la terminal de Codex es de Codex: Hilo no abre el renombrado.
+      await focusTerm(page, a);
+      await page.keyboard.press('F2');
+      await settle(800);
+      await expect(page.locator(`.row[data-session="${a}"] input`)).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await settle(800);
+
+      // Alt+P abre el selector de modelo; Esc lo cierra sin cambiar nada.
+      await focusTerm(page, a);
+      await page.keyboard.press('Alt+p');
+      await expect.poll(() => bufferText(page, a), { timeout: 15_000 }).toContain('Select Model');
+      await page.keyboard.press('Escape');
+      await settle(800);
+
       // Un turno: trabaja y termina sin leer.
       await focusTerm(page, a);
       await page.keyboard.type('Responde solo con la palabra: ok', { delay: 1 });

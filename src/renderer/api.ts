@@ -1,3 +1,4 @@
+import type { CodexUsage } from '../shared/codexUsage';
 import type { PlanUsage } from '../shared/usage';
 import type { TerminalPath } from '../shared/pathLinks';
 import type { Action, AppInfo, BackgroundProcess, ChangeFolderResult, PersistedState, RelocatePick, RelocateResult, RuntimeMap, SessionRuntime, SessionStatus, ToolCheck } from '../shared/types';
@@ -38,6 +39,8 @@ export interface HiloApi {
   pathExists(path: string): Promise<boolean>;
   toolsCheck(): Promise<ToolCheck>;
   usageGet(): Promise<PlanUsage | null>;
+  codexUsageGet(): Promise<CodexUsage | null>;
+  onCodexUsage(cb: (usage: CodexUsage) => void): () => void;
   /** El último mensaje de Claude con el nombre de la sesión delante, listo para copiar. */
   /** `forSend`: con el encabezado `De «Nombre»:` para pegarlo en otra sesión, en vez del de copiar. */
   lastMessage(id: string, forSend?: boolean): Promise<string | null>;

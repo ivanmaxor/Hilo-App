@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { formatSpan, usageLevel, type UsageWindow } from "../../shared/usage";
-import { app, planUsage, useStore } from "../controller";
+import { app, codexUsage, planUsage, useStore } from "../controller";
 
 /** Cuánto se lleva del plan y cuándo se renueva. El dato lo da Claude al responder (D25). */
 export function UsageMeter({ compact = false }: { compact?: boolean }) {
@@ -84,4 +84,55 @@ function resetText(win: UsageWindow, now: number): string {
   if (now >= win.resetsAt) return "Ya se renovó";
   const left = 100 - Math.round(win.used);
   return `Te queda ${left} %, se renueva en ${formatSpan(win.resetsAt - now)}`;
+}
+
+/** Lo que queda del plan de ChatGPT. El dato lo pone Codex en su título: sin sesión de Codex abierta, no cambia. */
+export function CodexUsageMeter({ compact = false }: { compact?: boolean }) {
+  const { usage } = useStore(codexUsage);
+  const { state } = useStore(app);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  if (!state.settings.usageMeter || !usage) return null;
+  const rows = [
+    { key: "session", label: "Sesión", used: usage.session },
+    { key: "week", label: "Semana", used: usage.week },
+  ].filter((r): r is { key: string; label: string; used: number } => r.used !== undefined);
+  const age = `Plan de ChatGPT. Dato de hace ${formatSpan(now - usage.at)}, de la última sesión de Codex.`;
+
+  if (compact) {
+    return (
+      <div class="usage-mini" title={age} data-usage="codex-mini">
+        {rows.map((r) => (
+          <span key={r.key} class={`lvl-${usageLevel(r.used)}`}>{`${r.used}%`}</span>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div class="usage" title={age} data-usage="codex">
+      <span class="usage-empty">Codex</span>
+      {rows.map((r) => (
+        <div key={r.key} class="usage-row" data-window={r.key}>
+          <span class="usage-label">{r.label}</span>
+          <span
+            class={`usage-bar lvl-${usageLevel(r.used)}`}
+            role="meter"
+            aria-label={`Codex, ${r.label}: ${r.used} % usado`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={r.used}
+          >
+            <span style={{ width: `${Math.max(2, r.used)}%` }} />
+          </span>
+          <span class={`usage-pct lvl-${usageLevel(r.used)}`}>{`${r.used} %`}</span>
+          <span class="usage-reset">{`Te queda ${100 - r.used} %`}</span>
+        </div>
+      ))}
+    </div>
+  );
 }

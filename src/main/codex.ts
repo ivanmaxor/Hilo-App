@@ -30,8 +30,18 @@ export function resolveCodex(): string | null {
  *   hereden el entorno de otras. Con él todo corre en el proceso de la sesión y se cierra con su árbol.
  * - `--no-alt-screen`: sin él dibuja en la pantalla alterna, que no tiene historial y la rueda y la barra de Hilo
  *   no pueden desplazar (D31, lo mismo que Claude Code con su pantalla completa).
+ * - `-c tui.terminal_title`: Codex pone en el título cuánto queda del plan, y así Hilo lo muestra sin leer nada.
+ * - `-c tui.keymap.global.toggle_fast_mode`: Alt+O, el mismo atajo del modo rápido de Claude Code.
+ * Las comillas son simples a propósito: así no se rompen al pasar por `codex.cmd`.
  * Probado con Codex 0.179.0 real (R7): `--no-daemon` deja 1 proceso en vez de 3, y `--no-alt-screen` quita `?1049h`.
  */
 export function buildCodexArgs(_session: SessionRecord): string[] {
-  return ['--no-daemon', '--no-alt-screen'];
+  return [
+    '--no-daemon',
+    '--no-alt-screen',
+    '-c',
+    "tui.terminal_title=['activity','project','five-hour-limit','weekly-limit']",
+    '-c',
+    "tui.keymap.global.toggle_fast_mode='alt-o'",
+  ];
 }
