@@ -1,3 +1,4 @@
+import { isUsageModel } from './usagePanel';
 import { USAGE_THRESHOLDS } from './usageAlerts';
 import { isSoundChoice, SOUND_DURATIONS, SOUND_REPEATS } from './sounds';
 import { isValidTree } from './paneLayout';
@@ -124,6 +125,8 @@ export function isValidAction(a: Action): boolean {
       return isIndex(a.pane);
     case 'ui/tree':
       return [1, 2, 3, 4].some((n) => isValidTree(a.tree, n));
+    case 'ui/usage':
+      return isUsageModel(a.model) && (a.pinned === undefined || typeof a.pinned === 'boolean') && (a.mini === undefined || typeof a.mini === 'boolean');
     case 'ui/sidebar':
       return (a.width === undefined || (typeof a.width === 'number' && Number.isFinite(a.width))) && (a.collapsed === undefined || typeof a.collapsed === 'boolean');
     case 'settings/set':

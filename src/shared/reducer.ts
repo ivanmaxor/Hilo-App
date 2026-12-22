@@ -1,3 +1,4 @@
+import { usagePanel } from './usagePanel';
 import { isInsideFolder, samePath } from './folderPaths';
 import { changesPaneId, changesProjectOf, isChangesPane, sessionInPane } from './paneContent';
 import { insertLeaf, isValidTree, MAX_PANES, presetTree, removeLeaf, type PaneEdge, type PaneNode } from './paneLayout';
@@ -365,6 +366,16 @@ export function reduce(state: PersistedState, action: Action): PersistedState {
           sidebarCollapsed: action.collapsed ?? state.ui.sidebarCollapsed,
         },
       };
+
+    case 'ui/usage': {
+      const panel = usagePanel(state.ui.usagePanel);
+      if (action.pinned !== undefined) panel.pinned[action.model] = action.pinned;
+      if (action.mini !== undefined) panel.mini[action.model] = action.mini;
+      return { ...state, ui: { ...state.ui, usagePanel: panel } };
+    }
+
+    case 'ui/usagePos':
+      return { ...state, ui: { ...state.ui, usagePanel: usagePanel({ ...usagePanel(state.ui.usagePanel), pos: { x: action.x, y: action.y } }) } };
 
     case 'settings/set':
       return { ...state, settings: { ...state.settings, ...action.patch } };

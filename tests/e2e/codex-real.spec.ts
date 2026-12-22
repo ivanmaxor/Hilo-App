@@ -56,6 +56,25 @@ test.describe('Codex real (prototipo, idea 56)', () => {
       // El uso del plan llega por el título y sale en la barra lateral.
       await expect(page.locator('[data-usage="codex"] .usage-row').first()).toBeVisible({ timeout: 30_000 });
 
+      // Anclado, el medidor de Codex sale de la barra y la ventanita trae sus números; en una línea, las 5 horas.
+      const card = page.locator('.sidebar [data-model="codex"]');
+      const opened = ctx.app.waitForEvent('window');
+      await card.locator('[data-act="pin"]').click();
+      const float = await opened;
+      await expect(float.locator('[data-model="codex"] .usage-row').first()).toBeVisible();
+      await expect(card).toHaveCount(0);
+      await float.screenshot({ path: join(shots, 'codex-6-ventanita.png') });
+      await float.locator('[data-act="mini"]').click();
+      await expect(float.locator('[data-model="codex"].is-mini .usage-pct')).toHaveText(/^5 h \d+ %$/);
+      // La ventana se encoge con su contenido.
+      await expect.poll(() => float.evaluate(() => window.innerHeight), { timeout: 5_000 }).toBeLessThan(50);
+      await float.screenshot({ path: join(shots, 'codex-7-ventanita-mini.png') });
+      const closed = float.waitForEvent('close');
+      await float.locator('[data-act="close"]').click();
+      await closed;
+      await expect(card).toHaveClass(/is-mini/);
+      await card.locator('[data-act="mini"]').click();
+
       // F2 en la terminal de Codex es de Codex: Hilo no abre el renombrado.
       await focusTerm(page, a);
       await page.keyboard.press('F2');

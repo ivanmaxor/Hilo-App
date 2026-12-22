@@ -1,138 +1,60 @@
 import { useEffect, useState } from "preact/hooks";
-import { formatSpan, usageLevel, type UsageWindow } from "../../shared/usage";
-import { app, codexUsage, planUsage, useStore } from "../controller";
+import { formatSpan, usageLevel } from "../../shared/usage";
+import { usagePanel, type UsageModel } from "../../shared/usagePanel";
+import { app, codexUsage, dispatch, focusActive, planUsage, useStore } from "../controller";
+import { claudeRows, codexRows, MODEL_NAME, UsageCard, type UsageRow } from "./usageCard";
 
-/** Cuánto se lleva del plan y cuándo se renueva. El dato lo da Claude al responder (D25). */
-export function UsageMeter({ compact = false }: { compact?: boolean }) {
-  const { usage } = useStore(planUsage);
-  const { state } = useStore(app);
+function useNow(): number {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(timer);
   }, []);
+  return now;
+}
 
-  if (!state.settings.usageMeter || !state.settings.useHooks) return null;
-  const rows = [
-    { key: "session", label: "Sesión", win: usage?.session },
-    { key: "week", label: "Semana", win: usage?.week },
-  ].filter(
-    (r): r is { key: string; label: string; win: UsageWindow } => !!r.win,
-  );
-  const age = usage?.at
-    ? `Dato de hace ${formatSpan(now - usage.at)}, de la última respuesta de Claude.`
-    : "";
+/** El medidor de un modelo en la barra lateral. Anclado, no está aquí: vive en la ventanita. */
+function Meter({ model, rows, title, compact }: { model: UsageModel; rows: UsageRow[]; title: string; compact: boolean }) {
+  const { state } = useStore(app);
+  const panel = usagePanel(state.ui.usagePanel);
+  if (panel.pinned[model]) return null;
 
   if (compact) {
     if (!rows.length) return null;
-    const title = rows
-      .map(
-        (r) =>
-          `${r.label}: ${Math.round(r.win.used)} % usado, ${resetText(r.win, now)}`,
-      )
-      .join("\n");
+    const tip = rows.map((r) => `${r.label}: ${r.used === null ? "ya se renovó" : `${r.used} % usado, ${r.detail}`}`).join("\n");
     return (
-      <div class="usage-mini" title={`${title}\n${age}`} data-usage="mini">
+      <div class="usage-mini" title={`${MODEL_NAME[model]}\n${tip}\n${title}`} data-usage={model === "claude" ? "mini" : "codex-mini"}>
         {rows.map((r) => (
-          <span
-            key={r.key}
-            class={`lvl-${now >= r.win.resetsAt ? "ok" : usageLevel(r.win.used)}`}
-          >
-            {now >= r.win.resetsAt ? "—" : `${Math.round(r.win.used)}%`}
+          <span key={r.key} class={`lvl-${usageLevel(r.used ?? 0)}`}>
+            {r.used === null ? "—" : `${r.used}%`}
           </span>
         ))}
       </div>
     );
   }
 
+  const change = (patch: { pinned?: boolean; mini?: boolean }) => void dispatch({ type: "ui/usage", model, ...patch }).then(focusActive);
   return (
-    <div class="usage" title={age} data-usage="full">
-      {rows.length === 0 && (
-        <span class="usage-empty">
-          El uso de tu plan aparece con la próxima respuesta de Claude.
-        </span>
-      )}
-      {rows.map((r) => {
-        const renewed = now >= r.win.resetsAt;
-        const used = renewed ? 0 : r.win.used;
-        const level = usageLevel(used);
-        return (
-          <div key={r.key} class="usage-row" data-window={r.key}>
-            <span class="usage-label">{r.label}</span>
-            <span
-              class={`usage-bar lvl-${level}`}
-              role="meter"
-              aria-label={`${r.label}: ${Math.round(used)} % usado`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(used)}
-            >
-              <span style={{ width: `${Math.max(2, used)}%` }} />
-            </span>
-            <span class={`usage-pct lvl-${level}`}>
-              {renewed ? "—" : `${Math.round(used)} %`}
-            </span>
-            <span class="usage-reset">{resetText(r.win, now)}</span>
-          </div>
-        );
-      })}
-    </div>
+    <UsageCard model={model} rows={rows} title={title} mini={panel.mini[model]} onMini={(mini) => change({ mini })} onPin={() => change({ pinned: true })} />
   );
 }
 
-function resetText(win: UsageWindow, now: number): string {
-  if (now >= win.resetsAt) return "Ya se renovó";
-  const left = 100 - Math.round(win.used);
-  return `Te queda ${left} %, se renueva en ${formatSpan(win.resetsAt - now)}`;
+/** Cuánto se lleva del plan de Claude y cuándo se renueva. El dato lo da Claude al responder (D25). */
+export function UsageMeter({ compact = false }: { compact?: boolean }) {
+  const { usage } = useStore(planUsage);
+  const { state } = useStore(app);
+  const now = useNow();
+  if (!state.settings.usageMeter || !state.settings.useHooks) return null;
+  const age = usage?.at ? `Dato de hace ${formatSpan(now - usage.at)}, de la última respuesta de Claude.` : "";
+  return <Meter model="claude" rows={claudeRows(usage, now)} title={age} compact={compact} />;
 }
 
 /** Lo que queda del plan de ChatGPT. El dato lo pone Codex en su título: sin sesión de Codex abierta, no cambia. */
 export function CodexUsageMeter({ compact = false }: { compact?: boolean }) {
   const { usage } = useStore(codexUsage);
   const { state } = useStore(app);
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
-
+  const now = useNow();
   if (!state.settings.usageMeter || !usage) return null;
-  const rows = [
-    { key: "session", label: "Sesión", used: usage.session },
-    { key: "week", label: "Semana", used: usage.week },
-  ].filter((r): r is { key: string; label: string; used: number } => r.used !== undefined);
   const age = `Plan de ChatGPT. Dato de hace ${formatSpan(now - usage.at)}, de la última sesión de Codex.`;
-
-  if (compact) {
-    return (
-      <div class="usage-mini" title={age} data-usage="codex-mini">
-        {rows.map((r) => (
-          <span key={r.key} class={`lvl-${usageLevel(r.used)}`}>{`${r.used}%`}</span>
-        ))}
-      </div>
-    );
-  }
-
-  return (
-    <div class="usage" title={age} data-usage="codex">
-      <span class="usage-empty">Codex</span>
-      {rows.map((r) => (
-        <div key={r.key} class="usage-row" data-window={r.key}>
-          <span class="usage-label">{r.label}</span>
-          <span
-            class={`usage-bar lvl-${usageLevel(r.used)}`}
-            role="meter"
-            aria-label={`Codex, ${r.label}: ${r.used} % usado`}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={r.used}
-          >
-            <span style={{ width: `${Math.max(2, r.used)}%` }} />
-          </span>
-          <span class={`usage-pct lvl-${usageLevel(r.used)}`}>{`${r.used} %`}</span>
-          <span class="usage-reset">{`Te queda ${100 - r.used} %`}</span>
-        </div>
-      ))}
-    </div>
-  );
+  return <Meter model="codex" rows={codexRows(usage)} title={age} compact={compact} />;
 }

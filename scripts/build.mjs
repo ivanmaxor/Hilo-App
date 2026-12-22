@@ -38,7 +38,7 @@ await build({
 
 await build({
   ...common,
-  entryPoints: { index: 'src/preload/index.ts' },
+  entryPoints: { index: 'src/preload/index.ts', float: 'src/preload/float.ts' },
   outdir: 'dist/preload',
   platform: 'node',
   target: 'chrome130',
@@ -48,7 +48,7 @@ await build({
 
 await build({
   ...common,
-  entryPoints: { app: 'src/renderer/main.tsx' },
+  entryPoints: { app: 'src/renderer/main.tsx', float: 'src/renderer/float.tsx' },
   outdir: 'dist/renderer',
   platform: 'browser',
   target: 'chrome130',
@@ -67,5 +67,6 @@ if (createHash('sha256').update(readFileSync(vendored)).digest('hex') !== CONPTY
 cpSync(vendored, join(root, 'node_modules/node-pty/prebuilds/win32-x64/conpty.node'));
 
 cpSync(join(root, 'src/renderer/index.html'), join(out, 'renderer/index.html'));
+cpSync(join(root, 'src/renderer/float.html'), join(out, 'renderer/float.html'));
 cpSync(join(root, 'assets/fonts'), join(out, 'renderer/fonts'), { recursive: true });
 console.log(`Listo: dist/ (${prod ? 'producción' : 'desarrollo'})`);

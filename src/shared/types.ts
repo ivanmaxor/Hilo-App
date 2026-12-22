@@ -1,3 +1,4 @@
+import type { UsageModel, UsagePanel } from './usagePanel';
 import type { PaneEdge, PaneNode } from './paneLayout';
 import type { SoundChoice } from './sounds';
 export type SessionKind = 'claude' | 'shell' | 'codex';
@@ -138,6 +139,8 @@ export interface UiState {
   hiddenTabs: string[];
   /** El proyecto a la vista cuando se cerró su última pestaña y no hay sesión activa. */
   emptyProjectId?: string;
+  /** Los medidores de uso anclados o en una línea (usagePanel.ts). */
+  usagePanel?: UsagePanel;
 }
 
 export interface WindowBounds {
@@ -238,6 +241,8 @@ export type Action =
   | { type: 'ui/tabClose'; id: string }
   | { type: 'ui/tree'; tree: PaneNode }
   | { type: 'ui/sidebar'; width?: number; collapsed?: boolean }
+  | { type: 'ui/usage'; model: UsageModel; pinned?: boolean; mini?: boolean }
+  | { type: 'ui/usagePos'; x: number; y: number }
   | { type: 'settings/set'; patch: Partial<Settings> }
   | { type: 'window/bounds'; bounds: WindowBounds };
 

@@ -31,6 +31,7 @@ import { isSummaryText, saveSummaryFile } from './summaryFile';
 import { UpdateService } from './updater';
 import { resolveUpdateMode, type UpdateMode } from '../shared/updates';
 import { APP_NAME, APP_USER_MODEL_ID, IS_PRUEBA } from '../shared/variant';
+import { UsageFloat } from './usageFloat';
 
 const isTest = process.env.HILO_E2E === '1';
 
@@ -159,9 +160,13 @@ const usageAlerter = new UsageAlerter(dataDir, () => store.get().settings, (aler
   n.show();
 });
 
+// SessionController ya avisa del uso guardado desde su constructor, antes de que la ventanita exista.
+let usageFloat: UsageFloat | undefined;
+
 const sessions = new SessionController(store, dataDir, {
   send(channel: string, ...args: unknown[]) {
     send(channel, ...args);
+    if (channel === 'usage:update' || channel === 'usage:codex') usageFloat?.sync();
     if (channel === 'usage:update' && usageListening) usageAlerter.check(args[0] as PlanUsage | null);
   },
   statusChanged: updateWindowTitle,
@@ -190,6 +195,12 @@ const sessions = new SessionController(store, dataDir, {
     });
     n.show();
   },
+});
+
+usageFloat = new UsageFloat({
+  store,
+  data: () => ({ claude: sessions.planUsage(), codex: sessions.codexUsage() }),
+  quiet: isTest && process.env.HILO_TEST_HIDDEN === '1',
 });
 
 const updates = new UpdateService(updateMode, {
@@ -299,6 +310,7 @@ function createWindow(): void {
     // En pruebas no se le roba el foco al usuario.
     if (hidden) win.showInactive();
     else win.show();
+    usageFloat?.sync();
   });
 
   const saveBounds = () => {
@@ -343,6 +355,8 @@ function createWindow(): void {
     sessions.killAllNow();
   });
   win.on('closed', () => {
+    // La ventanita no mantiene viva la app.
+    usageFloat?.destroy();
     win = null;
   });
 
@@ -376,7 +390,7 @@ const isCells = (v: unknown): v is number => isInt(v) && v <= 2000;
 const ALLOWED_ACTIONS = new Set<Action['type']>([
   'project/add', 'project/rename', 'project/color', 'project/collapse', 'project/remove', 'project/move',
   'session/add', 'session/rename', 'session/color', 'session/mark', 'session/unread', 'session/note', 'session/remove', 'session/move',
-  'ui/select', 'ui/layout', 'ui/pane', 'ui/paneInsert', 'ui/paneRemove', 'ui/activePane', 'ui/tabClose', 'ui/tree', 'ui/sidebar', 'settings/set',
+  'ui/select', 'ui/layout', 'ui/pane', 'ui/paneInsert', 'ui/paneRemove', 'ui/activePane', 'ui/tabClose', 'ui/tree', 'ui/sidebar', 'ui/usage', 'settings/set',
 ]);
 
 const projectById = (id: unknown) => (isSafeId(id) ? store.get().projects.find((p) => p.id === id) : undefined);
@@ -796,6 +810,8 @@ function applyTheme(theme: PersistedState['settings']['theme']): void {
 store.subscribe((state, action) => {
   // Lo de la ventana no le interesa al renderer.
   if (action.type !== 'window/bounds') send('state:update', state);
+  // Anclar, minimizar, el tema o apagar el medidor cambian la ventanita. Moverla no.
+  if (action.type === 'ui/usage' || action.type === 'settings/set') usageFloat?.sync();
 });
 
 Menu.setApplicationMenu(null);

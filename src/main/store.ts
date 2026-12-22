@@ -1,3 +1,4 @@
+import { usagePanel } from '../shared/usagePanel';
 import { isValidTree, presetTree } from '../shared/paneLayout';
 import { closeSync, copyFileSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -339,6 +340,7 @@ export function sanitize(raw: unknown): PersistedState {
     activeSessionId: panes[activePane] ? sessionInPane(panes[activePane]) : active,
     sidebarWidth: typeof state.ui.sidebarWidth === 'number' && Number.isFinite(state.ui.sidebarWidth) ? Math.max(180, Math.min(420, state.ui.sidebarWidth)) : base.ui.sidebarWidth,
     sidebarCollapsed: state.ui.sidebarCollapsed === true,
+    usagePanel: usagePanel(state.ui.usagePanel),
     awake: Array.isArray(state.ui.awake) ? state.ui.awake.filter((id): id is string => typeof id === 'string' && seen.has(id)) : [],
     hiddenTabs: Array.isArray(state.ui.hiddenTabs) ? state.ui.hiddenTabs.filter((id): id is string => typeof id === 'string' && seen.has(id)) : [],
   };
