@@ -1,7 +1,7 @@
 import { formatSpan, usageLevel, type PlanUsage, type UsageWindow } from '../../shared/usage';
 import type { CodexUsage } from '../../shared/codexUsage';
 import type { UsageModel } from '../../shared/usagePanel';
-import { CloseIcon, ExpandIcon, MinimizeIcon, PinIcon } from './icons';
+import { CloseIcon, ExpandIcon, MinimizeIcon, PinIcon, ResetIcon } from './icons';
 
 /** Vista de un medidor, sin estado propio: la usan la barra lateral y la ventanita anclada. */
 export interface UsageRow {
@@ -10,6 +10,8 @@ export interface UsageRow {
   /** null: la ventana ya se renovó y aún no hay dato nuevo. */
   used: number | null;
   detail: string;
+  /** Cuánto falta para que se renueve. Se muestra con un símbolo, no con palabras. Codex no lo da. */
+  resetsIn?: string;
 }
 
 export const MODEL_NAME: Record<UsageModel, string> = { claude: 'Claude', codex: 'Codex' };
@@ -23,7 +25,7 @@ export function claudeRows(usage: PlanUsage | null, now: number): UsageRow[] {
     if (!win) return [];
     if (now >= win.resetsAt) return [{ key, label, used: null, detail: 'Ya se renovó' }];
     const used = Math.round(win.used);
-    return [{ key, label, used, detail: `Te queda ${100 - used} %, se renueva en ${formatSpan(win.resetsAt - now)}` }];
+    return [{ key, label, used, detail: `Te queda ${100 - used} %`, resetsIn: formatSpan(win.resetsAt - now) }];
   });
 }
 
@@ -89,7 +91,15 @@ export function UsageCard({ model, rows, title, mini, onMini, onPin, onClose }: 
                 <span style={{ width: `${Math.max(2, used)}%` }} />
               </span>
               <span class={`usage-pct lvl-${level}`}>{r.used === null ? '—' : `${used} %`}</span>
-              <span class="usage-reset">{r.detail}</span>
+              <span class="usage-reset">
+                {r.detail}
+                {r.resetsIn && (
+                  <span class="usage-in" title={`Se renueva en ${r.resetsIn}`} aria-label={`Se renueva en ${r.resetsIn}`}>
+                    <ResetIcon />
+                    {r.resetsIn}
+                  </span>
+                )}
+              </span>
             </div>
           );
         })}

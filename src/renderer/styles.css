@@ -119,6 +119,8 @@ kbd { font: 11px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--
 .usage-bar span { display: block; height: 100%; border-radius: 2px; background: currentColor; }
 .usage-reset { grid-column: 1 / -1; color: var(--faint); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .usage-empty { color: var(--faint); font-size: 11px; }
+.usage-in { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; }
+.usage-in svg { flex: none; }
 .usage-head { display: flex; align-items: center; gap: 8px; min-height: 20px; }
 .usage-name { font-weight: 600; }
 .usage-actions { margin-left: auto; display: flex; gap: 2px; }

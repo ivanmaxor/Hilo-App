@@ -21,7 +21,7 @@ function Meter({ model, rows, title, compact }: { model: UsageModel; rows: Usage
 
   if (compact) {
     if (!rows.length) return null;
-    const tip = rows.map((r) => `${r.label}: ${r.used === null ? "ya se renovó" : `${r.used} % usado, ${r.detail}`}`).join("\n");
+    const tip = rows.map((r) => `${r.label}: ${r.used === null ? "ya se renovó" : `${r.used} % usado, ${r.detail}${r.resetsIn ? `, se renueva en ${r.resetsIn}` : ""}`}`).join("\n");
     return (
       <div class="usage-mini" title={`${MODEL_NAME[model]}\n${tip}\n${title}`} data-usage={model === "claude" ? "mini" : "codex-mini"}>
         {rows.map((r) => (

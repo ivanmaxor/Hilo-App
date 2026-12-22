@@ -64,6 +64,9 @@ test('arranca con un dato de uso guardado y el medidor anclado', async () => {
     const float = ctx.app.windows().find((w) => w.url().endsWith('float.html'))!;
     await expect(float.locator('.usage-row[data-window="session"] .usage-pct')).toHaveText('11 %');
     await expect(ctx.page.locator('.sidebar [data-model="claude"]')).toHaveCount(0);
+    await expect(float.locator('.usage-in')).toHaveText(/^(1 h|59 min)/);
+    mkdirSync(join(ROOT, 'test-results', 'capturas'), { recursive: true });
+    await float.screenshot({ path: join(ROOT, 'test-results', 'capturas', 'anclar-reset.png') });
   } finally {
     await ctx.close();
     cleanup(dataDir);
