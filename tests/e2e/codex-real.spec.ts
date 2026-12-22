@@ -32,7 +32,7 @@ test.describe('Codex real (prototipo, idea 56)', () => {
         console.log('Pantalla al arrancar:\n', (await bufferText(page, a)).trim().slice(-1200));
         throw err;
       });
-      await expect(page.locator(`.row[data-session="${a}"] .codex-mark`)).toBeVisible();
+      await expect(page.locator(`.row[data-session="${a}"] .agent-icon[data-agent="codex"]`)).toBeVisible();
       await page.screenshot({ path: join(shots, 'codex-1-lista.png') });
 
       // Shift+Enter inserta un salto de línea, no envía (con un Enter común Codex lo enviaría).

@@ -32,7 +32,7 @@ import {
   wakeSession,
   subagentsOf,
 } from '../controller';
-import { CloseIcon, CopyMessageIcon, DiffIcon, FolderIcon, LayoutIcon, PlusIcon, SearchIcon, ShellMark, StatusIcon, subagentsLabel, ZoomIcon } from './icons';
+import { AgentIcon, CloseIcon, CopyMessageIcon, DiffIcon, FolderIcon, LayoutIcon, PlusIcon, SearchIcon, ShellMark, StatusIcon, subagentsLabel, ZoomIcon } from './icons';
 import { draggedPaneContent, endDragging, InlineRename, startDraggingPane, startDraggingSession } from './sidebar';
 import { MAX_PANES, moveDivider, paneDividers, paneRects, presetTree, resetDivider, type PaneDivider, type PaneEdge, type PaneNode, type PaneRect } from '../../shared/paneLayout';
 import { startZoom, zoomedPane, zoomRects, type PaneZoom } from '../../shared/paneZoom';
@@ -111,6 +111,7 @@ export function Tabs() {
               view.set({ menu: { x: e.clientX, y: e.clientY, target: { type: 'session', id: s.id } } });
             }}
           >
+            <AgentIcon kind={s.kind} />
             <StatusIcon status={status} />
             {renaming ? (
               <InlineRename
@@ -432,6 +433,7 @@ function PanePicker({ index }: { index: number }) {
         <div class="picker-list">
           {available.map(({ session, project }) => (
             <button key={session.id} class="picker-item" data-pick={session.id} onClick={() => choose(session)}>
+              <AgentIcon kind={session.kind} slot />
               <StatusIcon status={displayStatus(session.id)} />
               <span class="picker-name">{session.name}</span>
               {session.kind === 'shell' && <ShellMark />}
@@ -679,6 +681,7 @@ function Pane({ index, content, rect, zoom }: { index: number; content: string |
         >
           {session ? (
             <>
+              <AgentIcon kind={session.kind} size={13} />
               <StatusIcon status={displayStatus(session.id)} size={14} />
               <span class="pane-name">{session.name}</span>
               <span class="pane-project">{found?.project.name}</span>

@@ -19,7 +19,11 @@ const common = {
   logLevel: 'warning',
   legalComments: 'none',
   absWorkingDir: root,
-  define: { __HILO_UPDATE_TARGET__: JSON.stringify(readUpdateTarget()) },
+  define: {
+    __HILO_UPDATE_TARGET__: JSON.stringify(readUpdateTarget()),
+    // Solo scripts/dist-prueba.mjs lo cambia: la compilación de prueba convive con la estable.
+    __HILO_VARIANT__: JSON.stringify(process.env.HILO_VARIANT === 'prueba' ? 'prueba' : 'estable'),
+  },
 };
 
 await build({

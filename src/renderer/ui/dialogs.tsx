@@ -50,7 +50,7 @@ import {
   openProjectFolder,
   rememberColor,
 } from "../controller";
-import { StatusIcon } from "./icons";
+import { AgentIcon, StatusIcon } from "./icons";
 import { SettingsDialog } from "./settings";
 import { SummaryDialog } from "./summary";
 import {
@@ -674,6 +674,7 @@ function QuickOpen({ sendFrom }: { sendFrom?: string }) {
               onMouseEnter={() => setAt(i)}
               onClick={() => pick(r.s.id)}
             >
+              <AgentIcon kind={r.s.kind} slot />
               <StatusIcon status={statusOf(r.s.id)} />
               <span class="name">
                 <Highlight

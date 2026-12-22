@@ -29,7 +29,8 @@ import { isDirectory, resolveTerminalPath } from './pathOpen';
 import { Store } from './store';
 import { isSummaryText, saveSummaryFile } from './summaryFile';
 import { UpdateService } from './updater';
-import { resolveUpdateMode } from '../shared/updates';
+import { resolveUpdateMode, type UpdateMode } from '../shared/updates';
+import { APP_NAME, APP_USER_MODEL_ID, IS_PRUEBA } from '../shared/variant';
 
 const isTest = process.env.HILO_E2E === '1';
 
@@ -38,12 +39,13 @@ if (app.isPackaged && !isTest && ['remote-debugging-port', 'remote-debugging-pip
   app.exit(1);
 }
 
-const dataDir = (isTest && process.env.HILO_DATA_DIR) || join(app.getPath('appData'), 'Hilo');
+const dataDir = (isTest && process.env.HILO_DATA_DIR) || join(app.getPath('appData'), APP_NAME);
 mkdirSync(dataDir, { recursive: true });
 app.setPath('userData', dataDir);
-app.setAppUserModelId('com.hilo.app');
+app.setAppUserModelId(APP_USER_MODEL_ID);
 
-const updateMode = resolveUpdateMode({ isPackaged: app.isPackaged, isTest, testFeed: process.env.HILO_TEST_UPDATE_FEED, testReal: process.env.HILO_TEST_UPDATE_REAL });
+// La compilación de prueba nunca busca actualizaciones: no es una versión publicada.
+const updateMode: UpdateMode = IS_PRUEBA ? { kind: 'off' } : resolveUpdateMode({ isPackaged: app.isPackaged, isTest, testFeed: process.env.HILO_TEST_UPDATE_FEED, testReal: process.env.HILO_TEST_UPDATE_REAL });
 applyNetworkSwitches(updateMode);
 registerAppScheme();
 installSharedConout();
@@ -218,7 +220,7 @@ function updateWindowTitle(): void {
   if (waiting) parts.push(`${waiting} esperando`);
   if (error) parts.push(`${error} con error`);
   if (done) parts.push(`${done} sin leer`);
-  win.setTitle(parts.length ? `Hilo · ${parts.join(', ')}` : 'Hilo');
+  win.setTitle(parts.length ? `${APP_NAME} · ${parts.join(', ')}` : APP_NAME);
 }
 
 function clampBounds(b: WindowBounds): WindowBounds {
@@ -248,7 +250,7 @@ function createWindow(): void {
     minWidth: 640,
     minHeight: 420,
     show: false,
-    title: 'Hilo',
+    title: APP_NAME,
     backgroundColor: dark ? '#1a1b1e' : '#f6f6f7',
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: dark ? '#17181b' : '#ececee', symbolColor: dark ? '#b8b9bf' : '#3a3b40', height: 36 },
@@ -270,6 +272,8 @@ function createWindow(): void {
     opts.y = bounds.y;
   }
   win = new BrowserWindow(opts);
+  // El <title> del HTML es «Hilo»: en la compilación de prueba el nombre de la ventana tiene que seguir siendo el suyo.
+  if (IS_PRUEBA) win.on('page-title-updated', (e) => e.preventDefault());
   hardenWebContents(win.webContents);
   installEditMenu(win.webContents);
   void win.webContents.setVisualZoomLevelLimits(1, 1).catch(() => undefined);
@@ -323,7 +327,7 @@ function createWindow(): void {
         buttons: ['Cerrar de todos modos', 'Cancelar'],
         defaultId: 1,
         cancelId: 1,
-        title: 'Hilo',
+        title: APP_NAME,
         message: 'Hay sesiones trabajando',
         detail: 'Si cierras Hilo se interrumpen. Podrás retomarlas después.',
       })

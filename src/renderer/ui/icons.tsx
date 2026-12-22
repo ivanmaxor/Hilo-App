@@ -12,7 +12,7 @@ export function SubagentsBadge({ count }: { count: number }) {
     </span>
   );
 }
-import type { SessionStatus } from '../../shared/types';
+import type { SessionKind, SessionStatus } from '../../shared/types';
 
 /**
  * Cada estado tiene silueta propia, para distinguirlos sin depender del color.
@@ -128,13 +128,36 @@ export function ShellMark() {
   );
 }
 
-export function CodexMark() {
-  return (
-    <svg class="codex-mark" viewBox="0 0 14 14" width="13" height="13" role="img" aria-label="Codex">
-      <rect x="1.2" y="1.2" width="11.6" height="11.6" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" />
-      <path d="M8.6 5.2A2.6 2.6 0 1 0 8.6 8.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
-    </svg>
-  );
+/**
+ * Qué agente corre en la sesión, a la izquierda del estado. Dibujos simples propios (no el arte oficial):
+ * Claude Code, el personaje de bloques en terracota (ojos huecos, brazos y cuatro patas); Codex, tres lazos
+ * cruzados en gris claro. Una PowerShell no lleva ninguno (tiene su ShellMark).
+ */
+export function AgentIcon({ kind, size = 14, slot = false }: { kind: SessionKind; size?: number; slot?: boolean }) {
+  if (kind === 'claude') {
+    return (
+      <svg class="agent-icon agent-claude" data-agent="claude" viewBox="0 0 16 16" width={size} height={size} role="img" aria-label="Claude Code" shape-rendering="crispEdges">
+        <path
+          fill="currentColor"
+          fill-rule="evenodd"
+          d="M3 3h10v7H3zM1 5h2v3H1zM13 5h2v3h-2zM4 10h1v3H4zM6 10h1v3H6zM9 10h1v3H9zM11 10h1v3h-1zM5 5h1.5v2H5zM9.5 5H11v2H9.5z"
+        />
+      </svg>
+    );
+  }
+  if (kind === 'codex') {
+    return (
+      <svg class="agent-icon agent-codex" data-agent="codex" viewBox="0 0 16 16" width={size} height={size} role="img" aria-label="Codex">
+        <g fill="none" stroke="currentColor" stroke-width="1.25">
+          <ellipse cx="8" cy="8" rx="2.7" ry="6.3" />
+          <ellipse cx="8" cy="8" rx="2.7" ry="6.3" transform="rotate(60 8 8)" />
+          <ellipse cx="8" cy="8" rx="2.7" ry="6.3" transform="rotate(120 8 8)" />
+        </g>
+      </svg>
+    );
+  }
+  // En las listas, la PowerShell deja el hueco para que los nombres queden alineados con los de las demás.
+  return slot ? <span class="agent-slot" aria-hidden="true" style={{ width: `${size}px`, height: `${size}px` }} /> : null;
 }
 
 export function GearIcon() {

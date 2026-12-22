@@ -24,9 +24,10 @@ import {
   headOf,
   sinceOf,
 } from '../controller';
-import { Chevron, CodexMark, FolderIcon, GearIcon, MoreIcon, NoteIcon, PanelIcon, PlusIcon, ShellMark, StatusIcon, SubagentsBadge, subagentsLabel } from './icons';
+import { AgentIcon, Chevron, FolderIcon, GearIcon, MoreIcon, NoteIcon, PanelIcon, PlusIcon, ShellMark, StatusIcon, SubagentsBadge, subagentsLabel } from './icons';
 import { UsageMeter } from './usage';
 import { formatSpan } from '../../shared/usage';
+import { APP_NAME } from '../../shared/variant';
 
 type Drag = { type: 'session'; id: string } | { type: 'project'; id: string } | { type: 'pane'; id: string } | null;
 let dragging: Drag = null;
@@ -186,6 +187,7 @@ function SessionRow({ session, project, index, globalIndex }: { session: Session
         dragging = null;
       }}
     >
+      <AgentIcon kind={session.kind} slot />
       <StatusIcon status={status} />
       {session.mark && <span class="mark" aria-hidden="true">{session.mark}</span>}
       {renaming ? (
@@ -205,7 +207,6 @@ function SessionRow({ session, project, index, globalIndex }: { session: Session
       )}
       {session.note && <NoteIcon />}
       {session.kind === 'shell' && <ShellMark />}
-      {session.kind === 'codex' && <CodexMark />}
       <SubagentsBadge count={subagents} />
       {unread && <span class="unread-dot" aria-hidden="true" />}
       {v.ctrlHeld && globalIndex < 9 && <kbd class="idx">{globalIndex + 1}</kbd>}
@@ -365,6 +366,7 @@ function NeedsYou() {
           const project = state.projects.find((p) => p.sessions.some((x) => x.id === s.id));
           return (
             <button key={s.id} class={`need${state.ui.activeSessionId === s.id ? ' active' : ''}`} data-need={s.id} title={`${s.name}\n${STATUS_LABEL[statusOf(s.id)]}`} onClick={() => void selectSession(s.id)}>
+              <AgentIcon kind={s.kind} slot />
               <StatusIcon status={statusOf(s.id)} />
               <span class="need-text">
                 <span class="name">{s.name}</span>
@@ -436,7 +438,7 @@ export function Sidebar({ narrow }: { narrow: boolean }) {
   let offset = 0;
   return (
     <aside class="sidebar" style={{ width: `${state.ui.sidebarWidth}px` }}>
-      <div class="brand">Hilo</div>
+      <div class="brand">{APP_NAME}</div>
       <div class="tree">
         {state.projects.map((project, i) => {
           const start = offset;

@@ -15,6 +15,9 @@
   --muted: #a3a5ae;
   --faint: #93959f;
   --accent: #7fa8d8;
+  /* Ícono del agente de cada sesión: terracota apagado para Claude, gris claro para Codex. */
+  --agent-claude: #d08a6c;
+  --agent-codex: #c4c6ce;
   --subagents: #c4b0f5;
   --subagents-bg: rgba(196, 176, 245, 0.14);
   --on-accent: #101114;
@@ -40,6 +43,8 @@
   --muted: #4a4c54;
   --faint: #5a5c66;
   --accent: #285d9f;
+  --agent-claude: #b4573a;
+  --agent-codex: #3d3f48;
   --subagents: #5b3aa8;
   --subagents-bg: rgba(91, 58, 168, 0.12);
   --on-accent: #ffffff;
@@ -161,14 +166,18 @@ kbd { font: 11px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--
 .row.dim .name { color: var(--faint); }
 .row[style]::before { content: ""; position: absolute; left: -3px; top: 0; bottom: 0; width: 3px; background: var(--seg); }
 .row.ghost { color: var(--faint); }
-.shell-mark, .codex-mark { flex: none; color: var(--faint); }
+.shell-mark { flex: none; color: var(--faint); }
+.agent-icon { flex: none; display: block; }
+.agent-slot { flex: none; display: block; }
+.agent-claude { color: var(--agent-claude); }
+.agent-codex { color: var(--agent-codex); }
 .subagents { flex: none; padding: 0 5px; border-radius: 3px; background: var(--subagents-bg); color: var(--subagents); font-size: 11px; line-height: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .unread-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--accent); }
 .idx { flex: none; min-width: 12px; text-align: right; color: var(--text); }
 .row-more { flex: none; display: none; place-items: center; width: 20px; height: 20px; border-radius: 3px; color: var(--muted); }
 .row:hover .row-more, .row-more:focus-visible { display: grid; }
 .row-more:hover { background: var(--raised-2); color: var(--text); }
-.row:hover .unread-dot, .row:hover .shell-mark, .row:hover .codex-mark { display: none; }
+.row:hover .unread-dot, .row:hover .shell-mark { display: none; }
 .rename { flex: 1; min-width: 0; height: 22px; padding: 0 4px; background: var(--bg); border: 1px solid var(--accent); color: var(--text); user-select: text; outline: none; }
 .drop-before::after, .drop-after::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: var(--accent); z-index: 2; }
 .drop-before::after { top: -1px; }

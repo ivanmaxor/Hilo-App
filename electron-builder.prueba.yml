@@ -1,0 +1,11 @@
+# Instalador de prueba (scripts/dist-prueba.mjs): lo mismo que electron-builder.yml, pero que no pise al Hilo estable.
+extends: ./electron-builder.yml
+appId: com.hilo.app.prueba
+productName: Hilo Prueba
+directories:
+  output: release-prueba
+nsis:
+  artifactName: Hilo-Prueba-Setup-${version}.${ext}
+  shortcutName: Hilo Prueba
+# Sin publicar y sin actualizarse: la app de prueba no sabe de las Releases.
+publish: null
