@@ -139,4 +139,30 @@ test.describe('Codex real (prototipo, idea 56)', () => {
       cleanup(dataDir);
     }
   });
+
+  test('relevo: un Codex recién abierto recibe el relevo completo en una línea y no lo envía', async () => {
+    const dataDir = newDataDir();
+    const a = uuid();
+    const ctx = await launch({ dataDir, state: makeState([{ id: a, kind: 'claude', name: 'Origen' }], cwd) });
+    try {
+      const { page } = ctx;
+      await page.locator(`.row[data-session="${a}"]`).click({ button: 'right' });
+      await page.locator('[data-action="handoff-without"]').click();
+      const b = await page.evaluate(() => (window as any).__hiloTest.app.get().state.ui.activeSessionId as string);
+      expect(b).not.toBe(a);
+      await expect.poll(() => bufferText(page, b), { timeout: 60_000 }).toContain('git status');
+      await settle(3000);
+      const screen = await bufferText(page, b);
+      console.log('Pantalla de Codex con el relevo pegado:\n', screen.trim().split('\n').slice(-12).join('\n'));
+      expect(screen).toContain('Vas a continuar');
+      // La última frase está en la caja: llegó entero.
+      expect(screen).toContain('cambiar nada');
+      expect(screen).not.toContain('Working');
+      expect(await status(page, b)).toBe('idle');
+      await page.screenshot({ path: join(shots, 'codex-8-relevo.png') });
+    } finally {
+      await ctx.close();
+      cleanup(dataDir);
+    }
+  });
 });

@@ -11,6 +11,7 @@ import { fuzzyMatch, normalize } from "../../shared/fuzzy";
 import { STATUS_LABEL, STATUS_PRIORITY } from "../../shared/statusMachine";
 import { allSessions, findSession } from "../../shared/reducer";
 import { replyTargetProblem } from "../../shared/lastMessage";
+import { AGENT_NAME, otherAgent, type AgentKind } from "../../shared/handoff";
 import type { Modal } from "../controller";
 import { moveToast } from "./sidebar";
 import type { SessionKind, ToolCheck } from "../../shared/types";
@@ -35,6 +36,9 @@ import {
   keysOf,
   toggleChanges,
   copyLastMessage,
+  continueIn,
+  continueWithoutNotes,
+  pasteHandoff,
   sendLastReply,
   runCommand,
   sleepSession,
@@ -568,6 +572,28 @@ function Highlight({ text, positions }: { text: string; positions: number[] }) {
 
 const COMMAND_LABEL = "Resumen del día";
 
+/** El relevo: seguir este trabajo en el otro agente, o recibirlo en esta sesión. */
+function HandoffItems({ id, kind, close }: { id: string; kind: AgentKind; close(): void }) {
+  const to = otherAgent(kind);
+  const run = (action: () => Promise<void>) => () => {
+    close();
+    void action();
+  };
+  return (
+    <>
+      <button role="menuitem" data-action="handoff-continue" onClick={run(() => continueIn(id, to))}>
+        Continuar en {AGENT_NAME[to]}
+      </button>
+      <button role="menuitem" data-action="handoff-without" title={`Si ${AGENT_NAME[kind]} se quedó sin uso y no puede escribir el relevo`} onClick={run(() => continueWithoutNotes(id, to))}>
+        Continuar en {AGENT_NAME[to]} sin relevo
+      </button>
+      <button role="menuitem" data-action="handoff-paste" onClick={run(() => pasteHandoff(id))}>
+        Pegar el relevo aquí
+      </button>
+    </>
+  );
+}
+
 /**
  * El selector rápido. Con `sendFrom` es el de «Enviar su última respuesta a…»: lista solo las otras sesiones
  * de Claude (las dormidas se despiertan al enviar) y, al elegir, les pega en vez de saltar.
@@ -1069,6 +1095,9 @@ export function ContextMenu() {
           >
             Enviar su última respuesta a…
           </button>
+        )}
+        {session.kind !== "shell" && (
+          <HandoffItems id={session.id} kind={session.kind} close={close} />
         )}
         {isUnread(session) ? (
           <button

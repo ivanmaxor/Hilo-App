@@ -10,6 +10,7 @@ import { DEFAULT_SETTINGS } from '../shared/defaults';
 import { STATUS_PRIORITY } from '../shared/statusMachine';
 import { allSessions, findSession } from '../shared/reducer';
 import { replyTargetProblem } from '../shared/lastMessage';
+import { AGENT_NAME, handoffContinue, handoffFor, handoffRequest, handoffWithoutNotes, type AgentKind } from '../shared/handoff';
 import { SECRET_LABELS } from '../shared/secretScan';
 import { buildKeymap, eventToKeys, isModifierOnly, prettyKeys, SHORTCUTS } from '../shared/shortcuts';
 import type { CodexUsage } from '../shared/codexUsage';
@@ -1170,6 +1171,58 @@ export async function sendLastReply(fromId: string, toId: string): Promise<void>
   if (statusOf(toId) === 'asleep') await wakeSession(toId);
   const pasted = await terminals.pasteTextInto(toId, text);
   if (pasted) toast(`Se pegó la respuesta de «${from.session.name}» en «${to.session.name}». Revísala y pulsa Enter para enviarla.`);
+}
+
+/** Pega un texto en una sesión de agente, sin Enter, y la deja a la vista. Una dormida se despierta antes. */
+async function pasteIntoAgent(id: string, text: string): Promise<boolean> {
+  const found = findSession(app.get().state, id);
+  if (!found) return false;
+  // Lo pegado le contestaría a lo que esté preguntando, y sin proceso no hay a quién pegar.
+  const status = statusOf(id);
+  if (found.session.kind === 'shell' || status === 'waiting' || status === 'error' || status === 'exited') {
+    toast(`Ahora no se puede pegar en «${found.session.name}»: está esperando tu respuesta o ya no tiene proceso.`);
+    return false;
+  }
+  await selectSession(id);
+  if (statusOf(id) === 'asleep') await wakeSession(id);
+  const kind = found.session.kind as AgentKind;
+  const pasted = await terminals.pasteTextInto(id, handoffFor(kind, text));
+  if (pasted) focusActive();
+  return pasted;
+}
+
+/** La sesión que recibe el relevo: nueva, en el mismo proyecto y carpeta que la de origen. */
+async function openSuccessor(fromId: string, to: AgentKind): Promise<{ id: string; name: string } | null> {
+  const from = findSession(app.get().state, fromId);
+  if (!from) return null;
+  const name = defaultSessionName(from.project, to);
+  await createSession({ projectId: from.project.id, kind: to, name, color: from.session.color, cwd: from.session.cwd });
+  const id = app.get().state.ui.activeSessionId;
+  return id && id !== fromId ? { id, name } : null;
+}
+
+/** «Continuar en…»: abre la sesión de destino y pega en la de origen el pedido del relevo. Ninguna se envía sola. */
+export async function continueIn(fromId: string, to: AgentKind): Promise<void> {
+  const next = await openSuccessor(fromId, to);
+  if (!next) return;
+  if (await pasteIntoAgent(fromId, handoffRequest(to))) {
+    toast(`Pulsa Enter para pedir el relevo. Cuando termine, clic derecho en «${next.name}» → Pegar el relevo aquí.`);
+  }
+}
+
+/** Sin uso en el de origen: la sesión nueva reconstruye el trabajo desde el proyecto. */
+export async function continueWithoutNotes(fromId: string, to: AgentKind): Promise<void> {
+  const from = findSession(app.get().state, fromId);
+  if (!from || from.session.kind === 'shell') return;
+  const kind = from.session.kind;
+  const next = await openSuccessor(fromId, to);
+  if (next && (await pasteIntoAgent(next.id, handoffWithoutNotes(kind)))) {
+    toast(`Revisa el texto en «${next.name}» y pulsa Enter para que ${AGENT_NAME[to]} retome el trabajo.`);
+  }
+}
+
+export async function pasteHandoff(id: string): Promise<void> {
+  if (await pasteIntoAgent(id, handoffContinue())) toast('Revísalo y pulsa Enter para enviarlo.');
 }
 
 export function runCommand(action: string): void {
