@@ -56,5 +56,5 @@ export function CodexUsageMeter({ compact = false }: { compact?: boolean }) {
   const now = useNow();
   if (!state.settings.usageMeter || !usage) return null;
   const age = `Plan de ChatGPT. Dato de hace ${formatSpan(now - usage.at)}, de la última sesión de Codex.`;
-  return <Meter model="codex" rows={codexRows(usage)} title={age} compact={compact} />;
+  return <Meter model="codex" rows={codexRows(usage, now)} title={age} compact={compact} />;
 }

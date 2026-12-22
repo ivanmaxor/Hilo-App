@@ -29,12 +29,18 @@ export function claudeRows(usage: PlanUsage | null, now: number): UsageRow[] {
   });
 }
 
-export function codexRows(usage: CodexUsage | null): UsageRow[] {
-  const all: [UsageRow['key'], string, number | undefined][] = [
-    ['session', 'Sesión', usage?.session],
-    ['week', 'Semana', usage?.week],
+export function codexRows(usage: CodexUsage | null, now: number): UsageRow[] {
+  const all: [UsageRow['key'], string, number | undefined, number | undefined][] = [
+    ['session', 'Sesión', usage?.session, usage?.sessionResetsAt],
+    ['week', 'Semana', usage?.week, usage?.weekResetsAt],
   ];
-  return all.flatMap(([key, label, used]) => (used === undefined ? [] : [{ key, label, used, detail: `Te queda ${100 - used} %` }]));
+  return all.flatMap(([key, label, used, resetsAt]): UsageRow[] => {
+    if (used === undefined) return [];
+    if (resetsAt !== undefined && now >= resetsAt) return [{ key, label, used: null, detail: 'Ya se renovó' }];
+    const row: UsageRow = { key, label, used, detail: `Te queda ${100 - used} %` };
+    if (resetsAt !== undefined) row.resetsIn = formatSpan(resetsAt - now);
+    return [row];
+  });
 }
 
 interface Props {

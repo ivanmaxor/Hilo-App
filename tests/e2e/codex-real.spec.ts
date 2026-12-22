@@ -56,6 +56,9 @@ test.describe('Codex real (prototipo, idea 56)', () => {
       // El uso del plan llega por el título y sale en la barra lateral.
       await expect(page.locator('[data-usage="codex"] .usage-row').first()).toBeVisible({ timeout: 30_000 });
 
+      // La hora de renovación llega de `codex app-server`.
+      await expect(page.locator('.sidebar [data-model="codex"] .usage-in').first()).toBeVisible({ timeout: 20_000 });
+
       // Anclado, el medidor de Codex sale de la barra y la ventanita trae sus números; en una línea, las 5 horas.
       const card = page.locator('.sidebar [data-model="codex"]');
       const opened = ctx.app.waitForEvent('window');

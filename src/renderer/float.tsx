@@ -45,7 +45,7 @@ function Float() {
             <UsageCard
               key={model}
               model={model}
-              rows={model === 'claude' ? claudeRows(state.claude, now) : codexRows(state.codex)}
+              rows={model === 'claude' ? claudeRows(state.claude, now) : codexRows(state.codex, now)}
               title={at ? `Dato de hace ${formatSpan(now - at)}.` : ''}
               mini={state.panel.mini[model]}
               onMini={(mini) => api.change(model, { mini })}

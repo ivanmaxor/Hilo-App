@@ -10,7 +10,8 @@ import { buildClaudeArgs, buildCommandLine, buildEnv, claudeConfigDir, commandFo
 import { branchOf } from './git';
 import { HookChannel } from './hooks';
 import type { PlanUsage } from '../shared/usage';
-import { parseCodexTitle, type CodexUsage } from '../shared/codexUsage';
+import { mergeCodexUsage, parseCodexTitle, type CodexUsage } from '../shared/codexUsage';
+import { fetchCodexLimits } from './codexLimits';
 import { formatCopiedMessage, formatSentMessage, lastAssistantText } from '../shared/lastMessage';
 import { readTranscriptTail } from './claude';
 import { backgroundProcesses, descendants, killPid, shellChildren, snapshotProcesses, taskkillTree, type ProcInfo } from './processes';
@@ -196,6 +197,28 @@ export class SessionController {
     return this.lastCodexUsage;
   }
 
+  private codexAsk: { stop: () => void } | null = null;
+  private codexAskedAt = 0;
+
+  /** La hora de renovación: cuando cambia el porcentaje o falta la hora, y como mucho una vez por minuto. */
+  private askCodexLimits(id: string, changed: boolean): void {
+    const now = Date.now();
+    if (this.codexAsk || now - this.codexAskedAt < 60_000) return;
+    const known = this.lastCodexUsage?.sessionResetsAt;
+    if (!changed && known !== undefined && known > now) return;
+    const codex = resolveCodex();
+    if (!codex) return;
+    this.codexAskedAt = now;
+    const ask = fetchCodexLimits(codex, buildEnv(id));
+    this.codexAsk = ask;
+    void ask.done.then((usage) => {
+      this.codexAsk = null;
+      if (!usage) return;
+      this.lastCodexUsage = usage;
+      this.events.send('usage:codex', usage);
+    });
+  }
+
   planUsage(): PlanUsage | null {
     return this.hooks.lastUsage();
   }
@@ -369,8 +392,10 @@ export class SessionController {
         const usage = parseCodexTitle(title, Date.now());
         if (!usage) continue;
         const prev = this.lastCodexUsage;
-        this.lastCodexUsage = usage;
-        if (!prev || prev.session !== usage.session || prev.week !== usage.week) this.events.send('usage:codex', usage);
+        this.lastCodexUsage = mergeCodexUsage(prev, usage);
+        const changed = !prev || prev.session !== usage.session || prev.week !== usage.week;
+        if (changed) this.events.send('usage:codex', this.lastCodexUsage);
+        this.askCodexLimits(id, changed);
       }
       return;
     }
@@ -780,6 +805,7 @@ export class SessionController {
 
   /** Salida inmediata: Windows se está apagando y no da tiempo a más. */
   killAllNow(): void {
+    this.codexAsk?.stop();
     this.shuttingDown = true;
     for (const [id, live] of this.live) {
       live.requested = true;
