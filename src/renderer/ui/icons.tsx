@@ -130,8 +130,8 @@ export function ShellMark() {
 
 /**
  * Qué agente corre en la sesión, a la izquierda del estado. Dibujos simples propios (no el arte oficial):
- * Claude Code, el personaje de bloques en terracota (ojos huecos, brazos y cuatro patas); Codex, tres lazos
- * cruzados en gris claro. Una PowerShell no lleva ninguno (tiene su ShellMark).
+ * Claude Code, el personaje de bloques en terracota (ojos huecos, brazos y cuatro patas); Codex, un nudo de seis
+ * hebras en gris claro, a la manera del de ChatGPT pero simplificado. Una PowerShell no lleva ninguno (tiene su ShellMark).
  */
 export function AgentIcon({ kind, size = 14, slot = false }: { kind: SessionKind; size?: number; slot?: boolean }) {
   if (kind === 'claude') {
@@ -148,10 +148,13 @@ export function AgentIcon({ kind, size = 14, slot = false }: { kind: SessionKind
   if (kind === 'codex') {
     return (
       <svg class="agent-icon agent-codex" data-agent="codex" viewBox="0 0 16 16" width={size} height={size} role="img" aria-label="Codex">
-        <g fill="none" stroke="currentColor" stroke-width="1.25">
-          <ellipse cx="8" cy="8" rx="2.7" ry="6.3" />
-          <ellipse cx="8" cy="8" rx="2.7" ry="6.3" transform="rotate(60 8 8)" />
-          <ellipse cx="8" cy="8" rx="2.7" ry="6.3" transform="rotate(120 8 8)" />
+        <g fill="none" stroke="currentColor" stroke-width="1.15">
+          <ellipse cx="8" cy="4.8" rx="1.8" ry="4.4" transform="rotate(0 8 8) rotate(45 8 4.8)" />
+          <ellipse cx="8" cy="4.8" rx="1.8" ry="4.4" transform="rotate(60 8 8) rotate(45 8 4.8)" />
+          <ellipse cx="8" cy="4.8" rx="1.8" ry="4.4" transform="rotate(120 8 8) rotate(45 8 4.8)" />
+          <ellipse cx="8" cy="4.8" rx="1.8" ry="4.4" transform="rotate(180 8 8) rotate(45 8 4.8)" />
+          <ellipse cx="8" cy="4.8" rx="1.8" ry="4.4" transform="rotate(240 8 8) rotate(45 8 4.8)" />
+          <ellipse cx="8" cy="4.8" rx="1.8" ry="4.4" transform="rotate(300 8 8) rotate(45 8 4.8)" />
         </g>
       </svg>
     );

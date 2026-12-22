@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { buildCodexArgs } from '../../src/main/codex';
 import { OscAgentScanner, OscTitleScanner, type AgentSignal } from '../../src/shared/oscScanner';
 import { initialState, transition, type MachineEvent, type MachineState } from '../../src/shared/statusMachine';
 
@@ -146,5 +147,18 @@ describe('máquina de estados con Codex', () => {
     expect(run([{ t: 'spawn' }, agent('working')], 'shell').last.status).toBe('idle');
     const claude = run([{ t: 'spawn' }, { t: 'title', kind: 'ready' }, { t: 'hook', name: 'UserPromptSubmit' }, { t: 'hook', name: 'Stop' }], 'claude');
     expect(claude.seen).toEqual(['starting', 'idle', 'working', 'done']);
+  });
+});
+
+describe('opciones con las que Hilo abre Codex', () => {
+  const args = buildCodexArgs({ id: 'x', kind: 'codex', name: 'c' } as never);
+
+  it('sin servidor compartido y sin pantalla alterna', () => {
+    expect(args).toContain('--no-daemon');
+    expect(args).toContain('--no-alt-screen');
+  });
+
+  it('nunca se saltan los permisos ni la confianza de los hooks', () => {
+    expect(args.some((a) => a.includes('dangerously'))).toBe(false);
   });
 });

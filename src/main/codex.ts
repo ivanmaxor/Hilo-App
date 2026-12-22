@@ -22,10 +22,16 @@ export function resolveCodex(): string | null {
 }
 
 /**
- * Sin opciones por ahora: lo que no se elija lo hereda de la configuración del usuario. Nunca se pasa
+ * Lo que no se elija lo hereda de la configuración del usuario. Nunca se pasa
  * `--dangerously-bypass-approvals-and-sandbox` ni `--dangerously-bypass-hook-trust`.
  * El modelo y el esfuerzo de una sesión son nombres de Claude: no se traducen a Codex.
+ *
+ * - `--no-daemon`: sin él, Codex lanza un servidor compartido que sobrevive a la sesión y deja que unas sesiones
+ *   hereden el entorno de otras. Con él todo corre en el proceso de la sesión y se cierra con su árbol.
+ * - `--no-alt-screen`: sin él dibuja en la pantalla alterna, que no tiene historial y la rueda y la barra de Hilo
+ *   no pueden desplazar (D31, lo mismo que Claude Code con su pantalla completa).
+ * Probado con Codex 0.179.0 real (R7): `--no-daemon` deja 1 proceso en vez de 3, y `--no-alt-screen` quita `?1049h`.
  */
 export function buildCodexArgs(_session: SessionRecord): string[] {
-  return [];
+  return ['--no-daemon', '--no-alt-screen'];
 }

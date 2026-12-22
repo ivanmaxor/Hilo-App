@@ -13,8 +13,9 @@ Todo se probó con `CODEX_HOME` apuntando a una carpeta aparte, con su propio lo
 
 - `npm install @openai/codex` en una carpeta local: **486 MB** en disco, de los que `codex.exe` son 406 MB [E]. Es un binario nativo de Windows: **no hace falta WSL** [E].
 - La TUI corre dentro del pty de Hilo con ConPTY `dll`, sin respuestas especiales al terminal [E].
-- **Servidor compartido:** la primera sesión arranca un servidor en segundo plano (`--no-daemon` lo evita [A]) y **sigue vivo un rato al cerrar todas las sesiones y la app** [E]; pasados unos minutos ya no estaba (se cierra solo; no medí cuánto tarda) [E]. Es de Codex y lo comparten sus demás clientes: Hilo no debe cerrarlo.
-- RAM (working set privado, suma de procesos `codex.exe` de la prueba) [E]: 1 sesión, 99 MB; 3 sesiones, 142 MB. Cada sesión añade unos **16 MB**; el resto (~85-90 MB) es el servidor compartido.
+- **Servidor compartido:** sin opciones, la primera sesión arranca un servidor en segundo plano (3 procesos `codex.exe` en el árbol) que **sobrevive a la sesión**: al matar la sesión quedaron vivos 2 hijos [E]; al cerrar todas y la app seguía un rato y luego se cerraba solo [E]. **`--no-daemon` lo evita: queda 1 solo proceso** [E, 2026-12-22, Codex 0.179.0; lo recomendaba el plan de @ivanmaxor, PR #66]. Hilo lo pasa siempre, así que todo cae con el árbol de la sesión.
+- RAM [E]: **sin** `--no-daemon`, medida con working set privado, 1 sesión 99 MB y 3 sesiones 142 MB (≈16 MB por sesión más ~85-90 MB del servidor compartido). **Con** `--no-daemon`, un solo proceso de unos 142 MB (working set del grabador, no es la misma medida). **Hipótesis [I]:** con una sesión por servidor la RAM crece con cada sesión; falta medir 3 sesiones con `--no-daemon`.
+- **Pantalla alterna** [E]: por defecto Codex usa `?1049h` (sin historial: la rueda y la barra de Hilo no la desplazan, D31). **`--no-alt-screen` la quita** y lo que sale queda en el historial de xterm. Hilo lo pasa siempre.
 
 ## 2. El estado: OSC 7501
 
