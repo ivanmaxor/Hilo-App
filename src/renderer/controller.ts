@@ -814,12 +814,12 @@ export async function createSession(input: NewSessionInput): Promise<void> {
 }
 
 export function defaultSessionName(project: ProjectRecord | null, kind: SessionKind): string {
-  const base = kind === 'shell' ? 'PowerShell' : kind === 'codex' ? 'Codex' : 'Sesión';
+  // Claude y Codex comparten la numeración «Sesión N»: cuál es cuál lo dice el icono.
+  const base = kind === 'shell' ? 'PowerShell' : 'Sesión';
   const used = new Set((project?.sessions ?? []).map((s) => s.name));
-  // PowerShell y Codex: el primero sin número.
-  const bare = kind === 'shell' || kind === 'codex';
-  if (!used.has(base) && bare) return base;
-  for (let n = bare ? 2 : 1; ; n++) {
+  // PowerShell: la primera sin número.
+  if (kind === 'shell' && !used.has(base)) return base;
+  for (let n = kind === 'shell' ? 2 : 1; ; n++) {
     const name = `${base} ${n}`;
     if (!used.has(name)) return name;
   }

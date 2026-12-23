@@ -51,16 +51,17 @@ test('continuar en Codex pide el relevo en el origen, y el destino lo recibe sin
     await menu('Origen', 'handoff-continue');
     await pasted(claudeSink, 'Voy a seguir este trabajo en Codex');
     expect(await activeName()).toBe('Origen');
-    await expect(row('Codex')).toHaveCount(1);
+    // La nueva sigue la numeración, sea del agente que sea.
+    await expect(row('Sesión 1')).toHaveCount(1);
     expect(readSink(codexSink).toString('utf8')).not.toContain('relevo');
 
-    await menu('Codex', 'handoff-paste');
+    await menu('Sesión 1', 'handoff-paste');
     await pasted(codexSink, 'Lee relevo-hilo.md');
-    expect(await activeName()).toBe('Codex');
+    expect(await activeName()).toBe('Sesión 1');
 
     await menu('Origen', 'handoff-without');
     await pasted(codexSink, 'no pudo dejar un relevo');
-    expect(await activeName()).toBe('Codex 2');
+    expect(await activeName()).toBe('Sesión 2');
   } finally {
     await ctx.close();
     cleanup(ctx.dataDir);
